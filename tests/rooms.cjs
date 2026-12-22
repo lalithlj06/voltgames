@@ -27,6 +27,7 @@ async function run(browser,game){
  await a.waitForFunction(()=>document.body.innerText.includes('BOB'))
  await b.reload()
  await b.waitForSelector("#lCode:visible")
+ await b.waitForFunction(expected=>document.querySelector("#lCode").textContent===expected,code)
  assert.equal(await b.textContent("#lCode"),code)
  if(game==='numble'){
  for(const p of pages){await p.fill('#lSec',p===a?'1234':'4321');await p.click('#readyBtn')}
