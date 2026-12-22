@@ -1,0 +1,19 @@
+@font-face{font-family:'Press Start 2P';src:url('/fonts/press-start-2p-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:VT323;src:url('/fonts/vt323-latin-400-normal.woff2') format('woff2');font-display:swap}
+body{--bg:#fdf6e3;--ink:#2b2340;--panel:#fffdf5;background-color:var(--bg);background-image:radial-gradient(#e9dfc4 1.2px,transparent 1.2px);background-size:14px 14px}
+#volt-home{font:9px 'Press Start 2P',monospace;background:#ffda49;color:#2b2340;box-shadow:0 0 0 2px #2b2340,3px 3px #2b2340;position:fixed;bottom:14px;left:14px;padding:10px;text-decoration:none;z-index:20}
+body:has(#home:not([hidden])) #app{padding-top:56px}
+#home{overflow-y:auto;justify-content:safe center;padding-inline:6px;padding-bottom:14px}
+#home>*{flex-shrink:0}
+#home .modeTog,#home .corner{position:static;transform:none;align-self:center;min-height:25px}
+#volt-home{top:calc(15px + env(safe-area-inset-top));bottom:auto;left:max(15px,calc(50% - 290px))}
+body:has(#home[hidden]) #volt-home{display:none}
+body #homeSnd,body .sndfix,body.desk .sndfix{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(15px,calc(50% - 290px))}
+#home{padding-top:6px}
+#home .corner{order:3}
+@media(max-height:760px){
+ #home{gap:9px}
+ #home .cart{padding-block:15px 10px}
+ #home .btn{padding-block:12px}
+ #home .stack{gap:9px}
+}

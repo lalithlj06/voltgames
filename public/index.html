@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e3">
+<title>VOLT · Multiplayer Games</title>
+
+
+
+<style>
+  :root{
+    --bg:#fdf6e3; --ink:#2b2340; --muted:#8a7f9e;
+    --px:"Press Start 2P", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    background-image:radial-gradient(#e9dfc4 1.2px, transparent 1.2px);
+    background-size:14px 14px;
+    color:var(--ink); font-family:var(--px);
+    height:100dvh; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center;
+    padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  header{text-align:center;margin:4px 0 14px}
+  .logo{
+    font-size:clamp(30px,10vw,46px); letter-spacing:4px; color:#ffd23f;
+    text-shadow:3px 3px 0 #ff5e5b, 6px 6px 0 #2b2340;
+  }
+  .tag{margin-top:12px;font-size:8px;color:var(--muted);letter-spacing:1px}
+  .blink{animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- grid ---------- */
+  main{
+    flex:1; width:100%; max-width:440px; min-height:0;
+    display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr);
+    gap:16px 14px; padding:4px 10px 10px 4px;
+  }
+
+  /* ---------- layered icon ---------- */
+  .game{
+    --c1:#ff5e5b; --c2:#ffd23f; --c3:#2b2340;
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-decoration:none; color:var(--ink); min-height:0;
+    opacity:0; transform:translateY(16px);
+    animation:pop .45s cubic-bezier(.3,1.6,.6,1) forwards;
+  }
+  .game:nth-child(1){animation-delay:.05s}.game:nth-child(2){animation-delay:.12s}
+  .game:nth-child(3){animation-delay:.19s}.game:nth-child(4){animation-delay:.26s}
+  .game:nth-child(5){animation-delay:.33s}.game:nth-child(6){animation-delay:.40s}
+  @keyframes pop{to{opacity:1;transform:none}}
+
+  .stack{position:relative; height:100%; max-height:118px; aspect-ratio:1; margin-bottom:10px}
+  .layer{position:absolute; inset:0; border:3px solid var(--c3); border-radius:14px; transition:transform .15s ease}
+  .l3{background:var(--c3); transform:translate(10px,10px)}
+  .l2{background:var(--c2); transform:translate(5px,5px)}
+  .l1{
+    background:var(--c1); display:grid; place-items:center; overflow:hidden;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), inset 0 5px 0 rgba(255,255,255,.35);
+  }
+  .l1::after{ /* scanline sheen */
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 4px);
+    pointer-events:none;
+  }
+  .l1 svg{width:66%; height:66%; shape-rendering:crispEdges; position:relative; z-index:1}
+  .name{font-size:clamp(8px,2.6vw,10px); letter-spacing:1px; text-align:center; line-height:1.5}
+
+  .game:hover .l1,.game:focus-visible .l1{transform:translate(-2px,-2px)}
+  .game:hover .l2,.game:focus-visible .l2{transform:translate(6px,6px)}
+  .game:hover .l3,.game:focus-visible .l3{transform:translate(13px,13px)}
+  .game:active .l1,.game:active .l2{transform:translate(10px,10px)}
+  .game:focus-visible{outline:none}
+  .game:focus-visible .name{text-decoration:underline}
+
+  /* colour per cartridge */
+  .g-top100 {--c1:#ffd23f; --c2:#ff5e5b}
+  .g-numble {--c1:#6bd98a; --c2:#3fa7ff}
+  .g-feud   {--c1:#3fa7ff; --c2:#ffd23f}
+  .g-price  {--c1:#ff8fb1; --c2:#6bd98a}
+  .g-words  {--c1:#b892ff; --c2:#ff8fb1}
+  .g-cricket{--c1:#ff9f43; --c2:#b892ff}
+
+  footer{font-size:7px; color:var(--muted); letter-spacing:1px; margin-top:4px}
+
+  @media (min-width:700px){
+    main{max-width:620px; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr)}
+    .stack{max-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .game{animation:none;opacity:1;transform:none}.blink{animation:none}
+  }
+</style>
+<link rel="stylesheet" href="/volt.css"><link rel="icon" href="/bolt.svg"></head>
+<body>
+
+<header>
+  <div class="logo">VOLT</div>
+  <p class="tag">PICK A GAME <span class="blink">▶</span></p>
+</header>
+
+<main>
+  <!-- 1. TOP 100 -->
+  <a class="game g-top100" href="top100/index.html" aria-label="Top 100">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="1" width="10" height="2" fill="#2b2340"/>
+          <rect x="4" y="3" width="8" height="4" fill="#fff"/>
+          <rect x="1" y="2" width="2" height="3" fill="#2b2340"/><rect x="13" y="2" width="2" height="3" fill="#2b2340"/>
+          <rect x="5" y="7" width="6" height="1" fill="#fff"/><rect x="7" y="8" width="2" height="2" fill="#fff"/>
+          <rect x="5" y="10" width="6" height="1" fill="#2b2340"/>
+          <rect x="1" y="12" width="4" height="3" fill="#2b2340"/><rect x="6" y="11" width="4" height="4" fill="#ff5e5b"/><rect x="11" y="13" width="4" height="2" fill="#2b2340"/>
+          <rect x="7" y="12" width="2" height="1" fill="#fff"/>
+        </svg>
+      </div>
+    </div>
+    <span class="name">TOP 100</span>
+  </a>
+
+  <!-- 2. NUMBLE -->
+  <a class="game g-numble" href="numble/index.html" aria-label="Numble">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="0" y="5" width="3.5" height="5" fill="#2b2340"/><rect x="4.2" y="5" width="3.5" height="5" fill="#ffd23f"/>
+          <rect x="8.4" y="5" width="3.5" height="5" fill="#fff"/><rect x="12.5" y="5" width="3.5" height="5" fill="#2b2340"/>
+          <text x="1.75" y="9" font-size="4" text-anchor="middle" fill="#6bd98a" font-family="Press Start 2P">4</text>
+          <text x="5.95" y="9" font-size="4" text-anchor="middle" fill="#2b2340" font-family="Press Start 2P">7</text>
+          <text x="10.15" y="9" font-size="4" text-anchor="middle" fill="#2b2340" font-family="Press Start 2P">2</text>
+          <text x="14.25" y="9" font-size="4" text-anchor="middle" fill="#6bd98a" font-family="Press Start 2P">9</text>
+          <rect x="0" y="11.5" width="16" height="1" fill="#2b2340" opacity=".35"/>
+          <rect x="0" y="2" width="16" height="1" fill="#2b2340" opacity=".35"/>
+        </svg>
+      </div>
+    </div>
+    <span class="name">NUMBLE</span>
+  </a>
+
+  <!-- 3. SURVEY SAYS -->
+  <a class="game g-feud" href="feud/index.html" aria-label="Survey Says">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="11" fill="#2b2340"/>
+          <rect x="2" y="2" width="8" height="2" fill="#ffd23f"/><rect x="11" y="2" width="3" height="2" fill="#fff"/>
+          <rect x="2" y="5" width="6" height="2" fill="#ffd23f"/><rect x="11" y="5" width="3" height="2" fill="#fff"/>
+          <rect x="2" y="8" width="4" height="2" fill="#ffd23f"/><rect x="11" y="8" width="3" height="2" fill="#fff"/>
+          <rect x="3" y="13" width="2" height="2" fill="#ff5e5b"/><rect x="7" y="13" width="2" height="2" fill="#ff5e5b"/><rect x="11" y="13" width="2" height="2" fill="#2b2340" opacity=".35"/>
+        </svg>
+      </div>
+    </div>
+    <span class="name">SURVEY SAYS</span>
+  </a>
+
+  <!-- 4. GUESS THE PRICE -->
+  <a class="game g-price" href="price/index.html" aria-label="Guess the Price">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <polygon points="1,6 6,1 15,1 15,11 6,15 1,10" fill="#2b2340"/>
+          <polygon points="2,6.4 6.4,2 14,2 14,10.4 6.4,14 2,9.6" fill="#fff"/>
+          <rect x="3.5" y="7" width="2" height="2" fill="#2b2340"/>
+          <text x="10.2" y="10.6" font-size="6" text-anchor="middle" fill="#ff5e5b" font-family="sans-serif" font-weight="900">₹</text>
+        </svg>
+      </div>
+    </div>
+    <span class="name">GUESS THE PRICE</span>
+  </a>
+
+  <!-- 5. WORD BUILD -->
+  <a class="game g-words" href="words/index.html" aria-label="Word Build">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <g fill="#fff" stroke="#2b2340" stroke-width=".6">
+            <rect x="1" y="1" width="4.4" height="4.4"/><rect x="5.8" y="1" width="4.4" height="4.4" opacity=".4"/><rect x="10.6" y="1" width="4.4" height="4.4" opacity=".4"/>
+            <rect x="1" y="5.8" width="4.4" height="4.4" opacity=".4"/><rect x="5.8" y="5.8" width="4.4" height="4.4"/><rect x="10.6" y="5.8" width="4.4" height="4.4" opacity=".4"/>
+            <rect x="1" y="10.6" width="4.4" height="4.4" opacity=".4"/><rect x="5.8" y="10.6" width="4.4" height="4.4" opacity=".4"/><rect x="10.6" y="10.6" width="4.4" height="4.4" fill="#ffd23f"/>
+          </g>
+          <g font-family="Press Start 2P" font-size="2.8" fill="#2b2340" text-anchor="middle">
+            <text x="3.2" y="4.6">C</text><text x="8" y="9.4">A</text><text x="12.8" y="14.2">T</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <span class="name">WORD BUILD</span>
+  </a>
+
+  <!-- 6. HAND CRICKET -->
+  <a class="game g-cricket" href="cricket/index.html" aria-label="Hand Cricket">
+    <div class="stack">
+      <div class="layer l3"></div><div class="layer l2"></div>
+      <div class="layer l1">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <g transform="rotate(-40 8 8)">
+            <rect x="6.5" y="0" width="3" height="4" fill="#2b2340"/>
+            <rect x="5.5" y="4" width="5" height="11" rx="1" fill="#fff" stroke="#2b2340" stroke-width=".8"/>
+            <rect x="7.5" y="5.5" width="1" height="8" fill="#2b2340" opacity=".25"/>
+          </g>
+          <circle cx="12.5" cy="12.5" r="2.4" fill="#ff5e5b" stroke="#2b2340" stroke-width=".7"/>
+          <path d="M11 12.2 Q12.5 11.2 14 12.2" stroke="#fff" stroke-width=".5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+    <span class="name">HAND CRICKET</span>
+  </a>
+</main>
+
+<footer>© VOLT · PLAY WITH FRIENDS</footer>
+
+<script>
+  // Tap sound (retro blip) before navigating
+  let ac;
+  document.querySelectorAll('.game').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      try{
+        ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+        const o=ac.createOscillator(), g=ac.createGain();
+        o.type='square'; o.frequency.setValueAtTime(660,ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1320,ac.currentTime+.08);
+        g.gain.setValueAtTime(.08,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);
+        o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.12);
+      }catch(_){}
+      setTimeout(()=>location.href=a.getAttribute('href'),140);
+    });
+  });
+</script>
+</body>
+</html>

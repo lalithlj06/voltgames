@@ -1,0 +1,769 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Guess the Price</title>
+
+
+
+
+<style>
+/* Same cartridge look as Top 100, Numble and Survey Says. One fixed phone screen: HUD, product card, player board, guess pad. */
+:root{
+  /* GUESS THE PRICE palette: rupee-note mint, bottle-green ink, raspberry button, marigold price tag
+     (Top 100 grey + red, Numble paper + violet, Survey Says sky + marigold) */
+  --bg:#d8e8dc; --panel:#fbfdf8; --ink:#13372a; --muted:#5d7a6a; --dot:#a2bdaf;
+  --red:#c2255c; --p1:#e8590c; --p2:#1971c2; --p3:#7048e8; --p4:#0c8599; --err:#c92a2a;
+  --tag:#f5b301; --g:#2b8a3e;
+  --pix:"Press Start 2P", ui-monospace, "Courier New", monospace;
+  --term:"VT323", ui-monospace, "Courier New", monospace;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--term);font-size:20px;overflow:hidden;-webkit-tap-highlight-color:transparent;margin:0}
+#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100%);display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-width:620px;margin:0 auto}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+button,input{font:inherit;color:inherit}
+.box{background:var(--panel);box-shadow:0 0 0 2px var(--ink),4px 4px 0 2px var(--ink)}
+.btn{font-family:var(--pix);font-size:12px;line-height:1.2;padding:15px 12px;border:0;background:var(--red);color:#fff;box-shadow:0 0 0 2px var(--ink),4px 4px 0 2px var(--ink);cursor:pointer;text-transform:uppercase;width:100%}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 2px var(--ink),1px 1px 0 2px var(--ink)}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;text-decoration:underline;padding:8px}
+.btn.sm{width:auto;padding:10px 12px;font-size:9px}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn:focus-visible,input:focus-visible,.ico:focus-visible,.chip:focus-visible{outline:3px dashed var(--p2);outline-offset:4px}
+.field{width:100%;box-sizing:border-box;padding:12px;border:0;background:#fff;font-family:var(--pix);font-size:14px;text-transform:uppercase;box-shadow:inset 0 0 0 2px var(--ink);border-radius:0}
+.label{font-family:var(--pix);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.err{font-family:var(--pix);font-size:9px;color:var(--err);min-height:12px;line-height:1.4}
+.wait{font-family:var(--pix);font-size:9px;color:var(--muted);text-align:center;line-height:1.6;margin:0}
+.row{display:flex;gap:10px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.sndfix{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:max(22px,calc((100vw - 620px)/2 + 22px));z-index:30}
+.ico{width:34px;height:34px;border:0;padding:0;background:var(--ink);color:var(--panel);display:grid;place-items:center;cursor:pointer}
+.ico svg{width:18px;height:18px;fill:currentColor;shape-rendering:crispEdges}
+.ico.off{background:var(--dot)}
+
+/* HOME */
+#home{justify-content:center}
+.cart{padding:22px 16px 18px;text-align:center;position:relative}
+.cart::before{content:"";position:absolute;inset:8px 8px auto;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.15}
+.logo{font-family:var(--pix);font-size:28px;line-height:1.2;margin:10px 0 0;color:var(--ink);text-shadow:3px 3px 0 var(--tag);letter-spacing:.04em}
+.logo small{display:block;font-size:10px;margin-top:14px;text-shadow:none;color:var(--muted);letter-spacing:.12em}
+.htag{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 10px 6px 16px;background:var(--tag);font-family:var(--pix);font-size:11px;position:relative;box-shadow:0 0 0 2px var(--ink);transform:rotate(-3deg)}
+.htag::before{content:"";width:6px;height:6px;background:var(--panel);box-shadow:0 0 0 2px var(--ink);position:absolute;left:5px;top:50%;margin-top:-3px}
+.how{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.how p{margin:0;font-size:18px;line-height:1.05;display:flex;gap:8px;align-items:baseline}
+.how p span{font-family:var(--pix);font-size:9px;flex:none;color:var(--red)}
+.how .fine{font-size:15px;color:var(--muted)}
+
+/* SETUP + LOBBY */
+#pass,#lobby{justify-content:center}
+.chips{display:flex;gap:8px}
+.chip{flex:1;font-family:var(--pix);font-size:10px;padding:12px 6px;border:0;background:var(--panel);color:var(--ink);box-shadow:0 0 0 2px var(--ink),3px 3px 0 2px var(--ink);cursor:pointer;text-transform:uppercase}
+.chip.on{background:var(--ink);color:var(--panel)}
+.chip:disabled{cursor:default}
+.chips.ro .chip:not(.on){opacity:.35}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names .field{font-size:12px;padding:11px 10px}
+.codebox{text-align:center;padding:14px 10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.code{font-family:var(--pix);font-size:38px;letter-spacing:.18em;margin-left:.18em}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{padding:10px;display:flex;flex-direction:column;gap:7px;min-width:0;border-top:6px solid var(--pc)}
+.slot .nm{font-family:var(--pix);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .k{font-family:var(--pix);font-size:7px;color:var(--muted)}
+.slot.empty{box-shadow:inset 0 0 0 2px var(--dot);background:transparent;border-top-color:var(--dot);color:var(--muted)}
+
+/* GAME */
+#game{gap:10px;position:relative}
+.hud{display:flex;align-items:center;padding:6px 96px 6px 8px;min-height:40px;gap:8px;position:relative}
+.hud .l{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hud .r{font-family:var(--pix);font-size:9px}
+.hud .c{font-size:15px;color:var(--muted);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .menu{position:absolute;right:50px;top:50%;transform:translateY(-50%)}
+.timer{font-family:var(--pix);font-size:16px;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.timer.hot{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+
+.prod{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:12px;padding:10px}
+.art{position:relative;aspect-ratio:1;max-width:100%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:8px 8px;overflow:hidden}
+.art .em{font-size:clamp(54px,17vw,84px);line-height:1;filter:drop-shadow(3px 3px 0 rgba(27,28,34,.25))}
+.art .cat{position:absolute;left:0;top:0;font-family:var(--pix);font-size:7px;padding:4px 5px;background:var(--ink);color:var(--panel)}
+.ptag{position:absolute;right:6px;bottom:10px;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 16px;background:var(--tag);font-family:var(--pix);font-size:11px;box-shadow:0 0 0 2px var(--ink);transform:rotate(-4deg);white-space:nowrap}
+.ptag::before{content:"";width:5px;height:5px;background:#fff;box-shadow:0 0 0 2px var(--ink);position:absolute;left:5px;top:50%;margin-top:-2.5px}
+.ptag.rev{font-size:13px;background:var(--g);color:#fff;animation:stamp .5s steps(3) both}
+@keyframes stamp{0%{transform:rotate(-4deg) scale(2.2);opacity:0}60%{opacity:1}100%{transform:rotate(-4deg)}}
+.info{min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.info h2{margin:0;font-family:var(--pix);font-size:12px;line-height:1.35;font-weight:400;text-wrap:balance}
+.info dl{margin:0;display:flex;flex-direction:column;gap:5px}
+.info dl div{display:flex;flex-direction:column;gap:1px;border-top:2px dotted var(--dot);padding-top:4px}
+.info dt{font-family:var(--pix);font-size:7px;color:var(--muted);text-transform:uppercase}
+.info dd{margin:0;font-size:19px;line-height:1}
+
+.board{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.bh{display:flex;justify-content:space-between;font-family:var(--pix);font-size:7px;color:var(--muted);padding:0 4px}
+.pr{display:grid;grid-template-columns:22px 1fr auto auto;gap:8px;align-items:center;padding:7px 10px 7px 8px;border-left:6px solid var(--pc);min-height:24px}
+.pr .rk{font-family:var(--pix);font-size:10px;color:var(--pc)}
+.pr .nm{font-family:var(--pix);font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pr .st{font-size:18px;line-height:1;color:var(--muted);white-space:nowrap;text-align:right}
+.pr .st.lock{color:var(--g)}
+.pr .st b{font-weight:400;color:var(--ink)}
+.pr .tot{font-family:var(--pix);font-size:11px;min-width:6ch;text-align:right;font-variant-numeric:tabular-nums}
+.pr .tot.neg{color:var(--err)}
+.pr .dp{font-family:var(--pix);font-size:8px;color:var(--err);display:block;margin-top:3px}
+.pr.best{box-shadow:0 0 0 3px var(--g),4px 4px 0 3px var(--ink)}
+.pr.fl{animation:slide .35s steps(3) both}
+@keyframes slide{0%{transform:translateX(-12px);opacity:0}}
+
+.ctl{min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.gform{display:flex;gap:8px}
+.money{flex:1;min-width:0;display:flex;align-items:center;background:#fff;box-shadow:inset 0 0 0 3px var(--tc,var(--ink))}
+.money span{font-family:var(--pix);font-size:16px;padding-left:12px;color:var(--tc,var(--ink))}
+.money input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--pix);font-size:16px;padding:14px 8px;outline:none;font-variant-numeric:tabular-nums}
+.gform .btn{width:auto;flex:none;padding:12px 12px}
+.gform .z{background:var(--panel);color:var(--ink);font-size:10px}
+.gform .go{background:var(--tc,var(--red))}
+.card{padding:8px 10px;display:flex;align-items:center;gap:10px;min-height:44px}
+.card .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.card .k{font-family:var(--pix);font-size:8px;color:var(--muted)}
+.card .v{font-family:var(--pix);font-size:11px;line-height:1.3;color:var(--wc,var(--ink));overflow:hidden;text-overflow:ellipsis}
+.card .btn{width:auto;flex:none;padding:12px;font-size:9px}
+
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px;background:var(--panel);box-shadow:0 0 0 2px var(--ink),4px 4px 0 2px var(--ink);text-align:center;overflow:auto;z-index:6}
+.panel h2{font-family:var(--pix);font-size:10px;color:var(--muted);margin:0;font-weight:400;letter-spacing:.1em}
+.res .who{font-family:var(--pix);font-size:16px;line-height:1.3;word-break:break-word;color:var(--wc)}
+.res .what{font-family:var(--pix);font-size:26px;color:var(--wc);text-shadow:3px 3px 0 var(--ink);margin-top:6px}
+.res .sub{font-family:var(--pix);font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px}
+.final{display:flex;flex-direction:column;gap:8px;text-align:left}
+/* PASS & PLAY: each player gets their own zone, digits hidden as dots (same split idea as Numble and Survey Says) */
+.quads{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+.quad{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;border-top:6px solid var(--pc)}
+.quad .who{font-family:var(--pix);font-size:9px;color:var(--pc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.quad form{display:flex;flex-direction:column;gap:6px}
+.quad .money{box-shadow:inset 0 0 0 2px var(--pc)}
+.quad .money span{font-size:12px;padding-left:8px;color:var(--pc)}
+.quad .money input{font-size:14px;padding:10px 6px;-webkit-text-security:disc;text-security:disc;letter-spacing:.1em}
+.quad .btn{padding:10px 6px;font-size:9px;background:var(--pc)}
+.quad .lk{font-family:var(--pix);font-size:10px;color:var(--g);text-align:center;line-height:1.6}
+.quad.done{background:transparent;box-shadow:inset 0 0 0 2px var(--pc)}
+.quad.solo{grid-column:1 / -1}
+.hint{font-family:var(--pix);font-size:7px;color:var(--muted);text-align:center;line-height:1.5;margin:0}
+
+/* desktop mode (toggle, off by default, same as Top 100, Numble and Survey Says) */
+.modeTog{position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:0;background:transparent;font-family:var(--pix);font-size:8px;color:var(--muted);text-decoration:underline;padding:8px;cursor:pointer;text-transform:uppercase;white-space:nowrap}
+#home{position:relative;padding-bottom:28px}
+body.desk #app{max-width:1100px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+body.desk .sndfix{top:calc(28px + env(safe-area-inset-top,0px));right:max(36px,calc((100vw - 1100px)/2 + 36px))}
+body.desk #home,body.desk #join,body.desk #pass{width:100%;max-width:480px;margin:0 auto}
+body.desk #lobby{width:100%;max-width:760px;margin:0 auto}
+body.desk .logo{font-size:44px}
+body.desk .btn{font-size:13px;padding:17px 14px}
+body.desk #game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"hud hud" "prod bh" "prod board" "prod ctl";gap:14px 20px}
+body.desk .hud{grid-area:hud;padding-block:10px}
+body.desk .hud .r{font-size:11px}
+body.desk .hud .c{font-size:18px}
+body.desk .timer{font-size:22px}
+body.desk .prod{grid-area:prod;grid-template-columns:1fr;align-content:start;padding:16px;gap:16px}
+body.desk .art{width:min(100%,46vh);justify-self:center}
+body.desk .art .em{font-size:min(150px,18vh)}
+body.desk .ptag{font-size:15px;padding:8px 10px 8px 20px}
+body.desk .ptag.rev{font-size:18px}
+body.desk .info h2{font-size:16px}
+body.desk .info dt{font-size:9px}
+body.desk .info dd{font-size:24px}
+body.desk .bh{grid-area:bh;font-size:9px}
+body.desk .board,body.desk .quads{grid-area:board}
+body.desk .pr{padding:12px 14px;grid-template-columns:28px 1fr auto auto}
+body.desk .pr .rk{font-size:13px}
+body.desk .pr .nm{font-size:12px}
+body.desk .pr .st{font-size:24px}
+body.desk .pr .tot{font-size:14px}
+body.desk .pr .dp{font-size:10px}
+body.desk .quad .who{font-size:12px}
+body.desk .quad .money input{font-size:18px}
+body.desk .quad .btn{font-size:11px;padding:13px 8px}
+body.desk .ctl{grid-area:ctl}
+body.desk .money span,body.desk .money input{font-size:20px}
+body.desk .card .v{font-size:13px}
+body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-50%)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);font-family:var(--pix);font-size:9px;padding:10px 12px;line-height:1.4;max-width:80%;text-align:center;z-index:40}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:35}
+
+@media (min-width:700px){ #app{max-width:760px} .sndfix{right:max(22px,calc((100vw - 760px)/2 + 22px))} }
+@media (max-height:640px){ body:not(.desk) .prod{grid-template-columns:96px 1fr;padding:8px} body:not(.desk) .info dl div:nth-child(3){display:none} .pr{padding-block:5px} .hud{min-height:32px;padding-block:3px} .quad{gap:5px;padding:6px} }
+@media (prefers-reduced-motion:reduce){.timer.hot,.ptag.rev,.pr.fl{animation:none}.btn:active{transform:none}}
+</style><link rel="stylesheet" href="/volt.css"><script src="/rooms.js"></script><link rel="icon" href="/bolt.svg"></head><body>
+
+<div id="app">
+  <button class="ico sndfix off" id="sndBtn" aria-label="Sound on or off" data-snd="none"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-4v12l-4-4H1z"/><path id="sndWave" d="M10 5h1v6h-1zM12 3h1v10h-1z"/><path id="sndX" d="M10 5h2v2h-2zM12 7h2v2h-2zM14 5h1v2h-1zM10 9h2v2h-2zM14 9h1v2h-1z"/></svg></button>
+
+  <section class="screen" id="home">
+    <div class="cart box">
+      <h1 class="logo">GUESS THE<br>PRICE<small>KIRANA TO GADGETS</small></h1>
+      <div class="htag">₹ ???</div>
+    </div>
+    <div class="how box">
+      <p><span>1</span>Everyone starts with ₹5,000 in their wallet.</p>
+      <p><span>2</span>See the product. Guess its price in rupees.</p>
+      <p><span>3</span>However far off you are gets taken from your wallet.</p>
+      <p><span>4</span>Most cash left after the last round wins.</p>
+      <p class="fine">Prices are typical online prices in India, Nov 2026. No guess in time counts as ₹0.</p>
+    </div>
+    <div class="stack">
+      <div class="stack" style="gap:6px"><label class="label" for="nick">Your name</label>
+      <input class="field" id="nick" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="E.G. LALITH"></div>
+      <div class="err" id="homeErr"></div>
+      <button class="btn" id="goCreate">Create room</button>
+      <button class="btn alt" id="goJoin">Join room</button>
+      <button class="btn alt" id="goPass">Pass &amp; play</button>
+    </div>
+    <button class="modeTog" id="modeTog" data-snd="none">Switch to desktop mode</button>
+  </section>
+
+  <section class="screen" id="join" hidden>
+    <div style="flex:1"></div>
+    <div class="label">Room code</div>
+    <input class="field" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" style="font-size:28px;text-align:center;letter-spacing:.3em">
+    <div class="err" id="joinErr"></div>
+    <button class="btn" id="doJoin">Join</button>
+    <button class="btn ghost back" id="joinBack">Back</button>
+    <div style="flex:1"></div>
+  </section>
+
+  <section class="screen" id="pass" hidden>
+    <div class="label">Up to 4 players, one phone</div>
+    <div class="names">
+      <input class="field" id="pn0" maxlength="20" autocomplete="off" placeholder="PLAYER 1" style="border-left:8px solid var(--p1)">
+      <input class="field" id="pn1" maxlength="20" autocomplete="off" placeholder="PLAYER 2" style="border-left:8px solid var(--p2)">
+      <input class="field" id="pn2" maxlength="20" autocomplete="off" placeholder="PLAYER 3" style="border-left:8px solid var(--p3)">
+      <input class="field" id="pn3" maxlength="20" autocomplete="off" placeholder="PLAYER 4" style="border-left:8px solid var(--p4)">
+    </div>
+    <div class="label">Rounds</div>
+    <div class="chips" id="pRounds"><button class="chip" data-v="5">5</button><button class="chip on" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
+    <div class="label">Products</div>
+    <div class="chips" id="pPack"><button class="chip" data-v="kirana">Kirana</button><button class="chip" data-v="gadget">Gadgets</button><button class="chip on" data-v="mix">Mix</button></div>
+    <div class="err" id="passErr"></div>
+    <button class="btn" id="doPass">Start game</button>
+    <button class="btn ghost back" id="passBack">Back</button>
+  </section>
+
+  <section class="screen" id="lobby" hidden>
+    <div class="codebox box">
+      <div class="label">Room code · share it</div>
+      <div class="code" id="lCode">----</div>
+      <button class="btn alt sm" id="copyCode">Copy code</button>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="label">Rounds</div>
+    <div class="chips" id="lRounds"><button class="chip" data-v="5">5</button><button class="chip" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
+    <div class="label">Products</div>
+    <div class="chips" id="lPack"><button class="chip" data-v="kirana">Kirana</button><button class="chip" data-v="gadget">Gadgets</button><button class="chip" data-v="mix">Mix</button></div>
+    <div id="lobbyAct"></div>
+    <button class="btn ghost back" id="leaveLobby">Leave room</button>
+  </section>
+
+  <section class="screen" id="game" hidden>
+    <div class="hud box">
+      <div class="l"><div class="r" id="rLabel">ROUND 1/7</div><div class="c" id="rSub"></div></div>
+      <span class="timer" id="timer"></span>
+      <button class="ico menu" id="menuBtn" aria-label="Game menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg></button>
+    </div>
+    <div class="prod box" id="prod">
+      <div class="art"><span class="cat" id="pCat"></span><span class="em" id="pEm" role="img"></span><span class="ptag" id="pTag">₹ ???</span></div>
+      <div class="info"><h2 id="pName"></h2><dl id="pDet"></dl></div>
+    </div>
+    <div class="bh" id="bh"><span id="bhL">THIS ROUND</span><span>WALLET</span></div>
+    <div class="board" id="board"></div>
+    <div class="quads" id="quads" hidden></div>
+    <div class="ctl">
+      <form class="gform" id="gForm" hidden autocomplete="off">
+        <label class="money"><span>₹</span><input id="gIn" inputmode="numeric" enterkeyhint="done" maxlength="12" placeholder="0" aria-label="Your price guess in rupees"></label>
+        <button class="btn z" id="gZero" type="button" data-snd="none">000</button>
+        <button class="btn go" id="gGo" type="submit" data-snd="none">Lock</button>
+      </form>
+      <p class="hint" id="passHint" hidden>Type in your own box. Others look away. Digits stay hidden.</p>
+      <p class="wait" id="waitMsg" hidden></p>
+      <div class="card box" id="nextCard" hidden><div class="tx"><div class="k" id="nextK"></div><div class="v" id="nextV"></div></div><button class="btn" id="nextBtn" data-snd="none">Next</button></div>
+    </div>
+    <div class="panel" id="overlay" hidden></div>
+    <div class="panel" id="menu" hidden>
+      <h2>MENU</h2>
+      <button class="btn alt" id="mResume">Back to game</button>
+      <button class="btn back" id="mLeave">Leave game</button>
+      <button class="btn ghost" id="mMode" data-snd="none">Switch to desktop mode</button>
+      <p class="wait" id="mNote"></p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+const GUESS_MS = 25000, PASS_MS = 40000, HB_MS = 6000, STALE_MS = 15000, MAXP = 4, START = 5000;
+const WORDS = "KODA PLAY NOVA MINT BOLT CUBE DASH ECHO FUZZ GLOW HAZE JADE KITE LYNX MAZE NEON PUMA QUAD RUBY SAGE TACO VIBE WAVE YETI ZEST BYTE CAPE DUKE FERN GUSH HUSK JAZZ KALE LUNA MUSE NAVY PERK RAVE SNAP TUNE VASE WREN ZANY BEAM CRUX DUNE".split(" ");
+
+/* ---------- products: [pack, emoji, name, [[label, value] x3], price in rupees] ---------- */
+const ITEMS = [
+ ["kirana","🥛","Horlicks Classic Malt",[["Size","1 kg jar"],["Type","Malt health drink"],["Bought on","BigBasket"]],425],
+ ["kirana","🌾","Aashirvaad Shudh Chakki Atta",[["Size","5 kg bag"],["Type","Whole wheat, 0% maida"],["Bought on","Amazon"]],311],
+ ["kirana","🧈","Amul Butter",[["Size","500 g carton"],["Type","Pasteurised, salted"],["Bought on","BigBasket"]],230],
+ ["kirana","🍚","India Gate Basmati Rice Classic",[["Size","1 kg pouch"],["Type","Aged basmati"],["Bought on","BigBasket"]],209],
+ ["kirana","🧂","Tata Salt",[["Size","1 kg pouch"],["Type","Iodised"],["Bought at","Kirana store"]],30],
+ ["kirana","🍜","Maggi 2-Minute Masala Noodles",[["Size","12 x 70 g"],["Type","Family pack"],["Bought at","Kirana store"]],168],
+ ["kirana","🌻","Fortune Sunlite Sunflower Oil",[["Size","1 L pouch"],["Type","Refined oil"],["Bought at","Supermarket"]],170],
+ ["kirana","🍵","Brooke Bond Red Label Tea",[["Size","1 kg pack"],["Type","CTC leaf tea"],["Bought at","Supermarket"]],580],
+ ["kirana","🥛","Amul Taaza Toned Milk",[["Size","500 ml pouch"],["Type","Toned milk"],["Bought at","Milk booth"]],28],
+ ["kirana","🥤","Coca-Cola",[["Size","2.25 L bottle"],["Type","Soft drink"],["Bought at","Kirana store"]],110],
+ ["kirana","🧺","Surf Excel Easy Wash",[["Size","1 kg pack"],["Type","Detergent powder"],["Bought at","Supermarket"]],135],
+ ["kirana","🍅","Kissan Fresh Tomato Ketchup",[["Size","950 g bottle"],["Type","Ketchup"],["Bought at","Supermarket"]],150],
+ ["kirana","🥔","Lay's Classic Salted",[["Size","50 g pack"],["Type","Potato chips"],["Bought at","Kirana store"]],20],
+ ["kirana","🍫","Cadbury Dairy Milk Silk",[["Size","60 g bar"],["Type","Milk chocolate"],["Bought at","Kirana store"]],90],
+ ["gadget","🎧","OnePlus Nord Buds 3",[["Type","Wireless earbuds"],["Feature","ANC, 43 hr battery"],["Bought on","Online"]],1999],
+ ["gadget","⌚","Casio G-Shock GA-2100-1A1",[["Type","Analog-digital watch"],["Colour","All black"],["Bought on","Flipkart"]],8445],
+ ["gadget","🖱️","Logitech M331 Silent Plus",[["Type","Wireless mouse"],["Feature","Silent clicks"],["Bought on","Amazon"]],1195],
+ ["gadget","💻","Apple MacBook Air 13 M4",[["Memory","16 GB / 256 GB"],["Year","2025 model"],["Price type","Apple MRP"]],99900],
+ ["gadget","📱","Apple iPhone 17",[["Storage","256 GB"],["Year","2025 launch"],["Price type","Apple MRP"]],82900],
+ ["gadget","🎧","Apple AirPods Pro 3",[["Type","Wireless earbuds"],["Year","2025 launch"],["Price type","Apple MRP"]],25900],
+ ["gadget","🎶","boAt Airdopes 141",[["Type","Wireless earbuds"],["Feature","42 hr playback"],["Bought on","Online"]],1099],
+ ["gadget","🔊","JBL Flip 6",[["Type","Bluetooth speaker"],["Feature","Waterproof IP67"],["Bought on","Online"]],9999],
+ ["gadget","🎮","Sony PlayStation 5 Slim",[["Edition","Disc, 1 TB"],["Includes","1 controller"],["Price type","Sony MRP"]],54990],
+ ["gadget","🧩","Funskool Rubik's Cube 3x3",[["Type","Puzzle cube"],["Size","Standard 3x3"],["Bought on","Online"]],599],
+ ["gadget","🏀","Cosco Dribble Basketball",[["Size","7 (adult)"],["Type","Rubber, outdoor"],["Bought at","Sports store"]],650],
+ ["gadget","🫙","Milton Thermosteel Flask",[["Size","1 L"],["Type","Hot and cold flip lid"],["Bought on","Online"]],899],
+ ["gadget","🍲","Prestige Popular Pressure Cooker",[["Size","5 L"],["Type","Aluminium, outer lid"],["Bought on","Online"]],1999],
+ ["gadget","🏍️","Royal Enfield Classic 350",[["Variant","Base, single channel"],["Price type","Ex-showroom"],["City","Hyderabad"]],181000],
+ ["gadget","🚗","Maruti Suzuki Swift LXi",[["Variant","Base petrol, manual"],["Price type","Ex-showroom"],["City","Hyderabad"]],579000]
+].map(([pack, em, name, det, price], id) => ({ id, pack, em, name, det, price }));
+
+/* ---------- helpers ---------- */
+const rid = () => Math.random().toString(36).slice(2,10);
+const mk = s => ({ get(k){ try { return s().getItem(k); } catch(e) { return null; } }, set(k,v){ try { s().setItem(k,v); } catch(e) {} }, del(k){ try { s().removeItem(k); } catch(e) {} } });
+const ls = mk(() => localStorage), ss = mk(() => sessionStorage);
+let PID = ls.get("gp_pid"); if (!PID) { PID = "p" + rid(); ls.set("gp_pid", PID); }
+const $ = s => document.querySelector(s);
+const show = id => document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cleanName = v => (v || "").trim().toUpperCase().replace(/[^A-Z0-9 _.-]/g,"").replace(/\s+/g," ").slice(0,20);
+const inr = n => (n < 0 ? "-₹" : "₹") + Math.abs(Number(n)).toLocaleString("en-IN");
+const num = n => Number(n).toLocaleString("en-IN");
+let toastT; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+function fitVV(){ const v = window.visualViewport; if (!v) return; const a = $("#app"); a.style.setProperty("--vh", v.height + "px"); a.style.setProperty("--vt", v.offsetTop + "px"); }
+if (window.visualViewport) { visualViewport.addEventListener("resize", fitVV); visualViewport.addEventListener("scroll", fitVV); fitVV(); }
+
+/* ---------- sound ---------- */
+let AC = null, soundOn = ss.get("gp_snd") !== "0";
+function ac(){ if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, dur, o = {}){ if (!soundOn) return; const a = ac(); if (!a) return; const t = a.currentTime + (o.at||0);
+  const osc = a.createOscillator(), g = a.createGain(); osc.type = o.type || "square"; osc.frequency.setValueAtTime(f, t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f + o.slide), t + dur);
+  g.gain.setValueAtTime(o.vol || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); osc.connect(g).connect(a.destination); osc.start(t); osc.stop(t + dur + .03); }
+const SFX = {
+  click: () => tone(880, .035, {vol:.035}),
+  back:  () => tone(520, .09, {type:"triangle", vol:.07, slide:-260}),
+  start: () => { tone(523, .07); tone(659, .07, {at:.07}); tone(784, .14, {at:.14}); },
+  lock:  () => { tone(660, .05, {vol:.06}); tone(990, .09, {at:.05, vol:.06}); },
+  tick:  () => tone(1046, .04, {vol:.04}),
+  reg:   () => [1568,1318,1568,2093].forEach((f,i) => tone(f, .07, {at:i*.06, vol:.05})),
+  win:   () => [523,659,784,1047,0,784,1047].forEach((f,i) => f && tone(f, .15, {at:i*.12, vol:.07})),
+  lose:  () => [392,330,262,196].forEach((f,i) => tone(f, .22, {at:i*.18, type:"triangle", vol:.08}))
+};
+function renderSnd(){ $("#sndBtn").classList.toggle("off", !soundOn); $("#sndWave").style.display = soundOn ? "" : "none"; $("#sndX").style.display = soundOn ? "none" : ""; }
+$("#sndBtn").onclick = () => { soundOn = !soundOn; ss.set("gp_snd", soundOn ? "1" : "0"); if (soundOn) { ac(); SFX.click(); } renderSnd(); };
+document.addEventListener("click", e => { const b = e.target.closest(".btn,.ico,.chip"); if (!b || b.dataset.snd === "none" || b.disabled) return; b.classList.contains("back") ? SFX.back() : SFX.click(); });
+renderSnd();
+function confetti(cols){
+  const c = $("#confetti"); c.hidden = false; const d = devicePixelRatio || 1; c.width = innerWidth*d; c.height = innerHeight*d; const x = c.getContext("2d");
+  const ps = Array.from({length:120}, () => ({x:Math.random()*c.width, y:-Math.random()*c.height*.5, v:(2+Math.random()*4)*d, w:(Math.random()-.5)*2*d, s:(5+Math.random()*5)*d, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0 = performance.now();
+  (function f(t){ x.clearRect(0,0,c.width,c.height); ps.forEach(p => { p.y += p.v; p.x += p.w; x.fillStyle = p.c; x.fillRect(Math.round(p.x/(4*d))*4*d, Math.round(p.y/(4*d))*4*d, p.s, p.s); });
+    if (t - t0 < 2600) requestAnimationFrame(f); else { x.clearRect(0,0,c.width,c.height); c.hidden = true; } })(t0);
+}
+function chipGroup(el, onPick){ el.querySelectorAll(".chip").forEach(b => b.onclick = () => { if (b.disabled) return; el.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); onPick && onPick(b.dataset.v); }); }
+const chipVal = el => (el.querySelector(".chip.on") || {}).dataset?.v;
+function setChip(el, v){ el.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x.dataset.v === String(v))); }
+chipGroup($("#pRounds")); chipGroup($("#pPack"));
+
+/* =====================================================================
+   GAME RULES: one pure state machine for pass & play and online.
+   Everyone starts with a ₹5,000 wallet. Each round |guess - price| is taken out.
+   No guess = the full price. Most cash left wins (it can go below zero).
+   Pass & play: all players type at once in their own zone, on a longer clock.
+   ===================================================================== */
+const PACK_LABEL = { kirana:"KIRANA", gadget:"GADGETS", mix:"MIX" };
+function pickItems(pack, n){
+  let used = []; try { used = JSON.parse(ls.get("gp_used") || "[]"); } catch(e) {}
+  const pool = ITEMS.filter(q => pack === "mix" || q.pack === pack).map(q => q.id).sort(() => Math.random() - .5);
+  return [...pool.filter(i => !used.includes(i)), ...pool.filter(i => used.includes(i))].slice(0, n);
+}
+function markUsed(id){ let u = []; try { u = JSON.parse(ls.get("gp_used") || "[]"); } catch(e) {} if (!u.includes(id)) { u.push(id); ls.set("gp_used", JSON.stringify(u.slice(-20))); } }
+const ITEM = G => ITEMS[G.items[G.ri]];
+function roundInit(G, now){ Object.assign(G, { phase:"GUESS", gs:Array(G.names.length).fill(null), done:Array(G.names.length).fill(false), res:null, ends: now + (G.pass ? PASS_MS : GUESS_MS) }); }
+function newGame(names, rounds, pack, now, pass){
+  const items = pickItems(pack, +rounds);
+  const G = { names, pass:!!pass, rounds:items.length, pack, items, ri:0, scores:Array(names.length).fill(START), seq:1 };
+  roundInit(G, now); return G;
+}
+function reveal(G){
+  const price = ITEM(G).price;
+  G.res = G.names.map((_, p) => { const g = G.done[p] ? G.gs[p] : null; const d = g == null ? price : Math.abs(g - price); G.scores[p] -= d; return { p, g, d }; })
+    .sort((a, b) => a.d - b.d || a.p - b.p);
+  G.phase = "REVEAL"; G.ends = 0;
+}
+function apply(G0, a, now){
+  const G = clone(G0); const n = G.names.length;
+  const bump = () => { G.seq++; return G; };
+  if (a.t === "next") {
+    if (G.phase !== "REVEAL") return G0;
+    if (G.ri >= G.rounds - 1) G.phase = "OVER"; else { G.ri++; roundInit(G, now); }
+    return bump();
+  }
+  if (G.phase !== "GUESS") return G0;
+  if (a.t === "guess" || a.t === "to") {
+    if (a.t === "guess") {
+      const p = a.p; if (p < 0 || p >= n || G.done[p]) return G0;
+      G.done[p] = true; G.gs[p] = Math.max(0, Math.round(+a.v || 0));
+      if (G.done.every((d, i) => d || (a.gone || []).includes(i))) reveal(G);
+    } else reveal(G);
+    return bump();
+  }
+  return G0;
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+let mode = "home", P = null;
+let lastRound = "", lastRev = "", lastSec = -1, overKey = "", animFrom = 0, quadKey = "";
+function curG(){ return mode === "pass" ? P : (S.room && S.room.g) || null; }
+function myIdx(){ return mode === "pass" ? -1 : (S.room ? (S.room.order || []).indexOf(PID) : -1); }
+function clockOff(){ return mode === "online" && !isHost() ? S.off : 0; }
+const fresh = () => Date.now() > animFrom;
+
+function renderGame(){
+  const G = curG(); if (!G) return;
+  const me = myIdx(), it = ITEM(G), N = G.names;
+  $("#rLabel").textContent = `ROUND ${G.ri + 1}/${G.rounds}`;
+  $("#rSub").textContent = (mode === "pass" ? "PASS & PLAY" : "ROOM " + S.code) + " · " + PACK_LABEL[G.pack];
+
+  /* product card */
+  const rk = G.ri + "_" + it.id;
+  if (rk !== lastRound) {
+    lastRound = rk; lastRev = ""; markUsed(it.id);
+    $("#pCat").textContent = it.pack === "kirana" ? "KIRANA" : "GADGET";
+    $("#pEm").textContent = it.em; $("#pEm").setAttribute("aria-label", it.name);
+    $("#pName").textContent = it.name;
+    $("#pDet").innerHTML = it.det.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    $("#gIn").value = "";
+  }
+  const tag = $("#pTag"), rev = G.phase !== "GUESS";
+  if (rev) { if (lastRev !== rk) { lastRev = rk; tag.textContent = inr(it.price); tag.classList.add("rev"); if (fresh()) SFX.reg(); } }
+  else { tag.textContent = "₹ ???"; tag.classList.remove("rev"); }
+
+  /* board: guessing shows who has locked; reveal shows guesses ranked by distance */
+  const passGuess = G.pass && !rev;
+  $("#board").hidden = passGuess; $("#quads").hidden = !passGuess; $("#bh").style.visibility = passGuess ? "hidden" : "";
+  $("#bhL").textContent = rev ? "GUESS · LOST" : "THIS ROUND";
+  const rows = rev && G.res ? G.res : N.map((_, p) => ({ p }));
+  const html = rows.map((r, i) => {
+    const p = r.p; const you = p === me ? " (YOU)" : "";
+    let st = "", cls = "";
+    if (rev) st = `<b>${r.g == null ? "NO GUESS" : inr(r.g)}</b><span class="dp">-${inr(r.d)}</span>`;
+    else if (G.done[p]) { st = "LOCKED"; cls = " lock"; }
+    else { st = "THINKING..."; const pp = mode === "online" && pl(S.room.order[p]); if (pp && (pp.left || (pp.hb && Date.now() - pp.hb > STALE_MS))) st = "OFFLINE"; }
+    return `<div class="pr box${rev && i === 0 ? " best" : ""}${rev ? " fl" : ""}" style="--pc:var(--p${p + 1});${rev ? `animation-delay:${i * 120}ms` : ""}"><span class="rk">${rev ? i + 1 : ""}</span><span class="nm">${esc(N[p])}${you}</span><span class="st${cls}">${st}</span><span class="tot${G.scores[p] < 0 ? " neg" : ""}">${inr(G.scores[p])}</span></div>`;
+  }).join("");
+  const b = $("#board"); if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+  if (passGuess) renderQuads(G, rk);
+
+  /* controls */
+  const form = $("#gForm"), wait = $("#waitMsg"), nc = $("#nextCard");
+  form.hidden = nc.hidden = wait.hidden = true; $("#passHint").hidden = !passGuess;
+  if (G.phase === "GUESS") {
+    if (G.pass) { /* zones above handle input */ }
+    else if (me >= 0 && !G.done[me] && pendingRk !== G.ri) { form.hidden = false; form.style.setProperty("--tc", `var(--p${me + 1})`); $("#gIn").placeholder = "YOUR PRICE"; }
+    else { wait.hidden = false; const left = G.done.filter(d => !d).length; wait.textContent = me >= 0 && (G.done[me] || pendingRk === G.ri) ? `LOCKED IN. WAITING FOR ${left} MORE` : "WATCHING"; }
+  } else if (G.phase === "REVEAL") {
+    nc.hidden = false; const w = G.res[0];
+    const tied = G.res.filter(r => r.d === w.d).length > 1;
+    $("#nextK").textContent = G.ri >= G.rounds - 1 ? "LAST ROUND DONE" : "CLOSEST";
+    $("#nextV").textContent = tied ? `TIE · ${G.res.filter(r => r.d === w.d).map(r => N[r.p]).join(" & ")}` : `${N[w.p]} · OFF BY ${inr(w.d)}`;
+    $("#nextV").style.setProperty("--wc", tied ? "var(--ink)" : `var(--p${w.p + 1})`);
+    const can = mode === "pass" || isHost();
+    $("#nextBtn").hidden = !can; $("#nextBtn").textContent = G.ri >= G.rounds - 1 ? "Results" : "Next";
+    if (!can) { wait.hidden = false; wait.textContent = "WAITING FOR THE HOST"; }
+  }
+  renderOver(G, me);
+  tick();
+}
+
+/* pass & play zones: built once per round so typing is never wiped by a re-render */
+function renderQuads(G, rk){
+  const q = $("#quads"); const N = G.names; const n = N.length;
+  if (quadKey !== rk) {
+    quadKey = rk;
+    q.style.gridTemplateRows = n > 2 ? "1fr 1fr" : "1fr";
+    q.innerHTML = N.map((nm, p) => `<div class="quad box${n === 3 && p === 2 ? " solo" : ""}" id="q${p}" style="--pc:var(--p${p + 1})"><div class="who">${esc(nm)}</div>
+      <form data-p="${p}" autocomplete="off"><label class="money"><span>₹</span><input id="qi${p}" inputmode="numeric" enterkeyhint="done" maxlength="9" autocomplete="off" placeholder="PRICE" aria-label="${esc(nm)} price guess"></label><button class="btn" type="submit" data-snd="none">Lock</button></form>
+      <div class="lk" hidden>LOCKED</div></div>`).join("");
+    q.querySelectorAll("input").forEach(i => i.addEventListener("input", () => { i.value = digits(i.value); }));
+    q.querySelectorAll("form").forEach(f => f.addEventListener("submit", e => {
+      e.preventDefault(); const p = +f.dataset.p; const inp = $("#qi" + p); const d = digits(inp.value);
+      if (!d) { toast("Type a price first."); return; }
+      SFX.lock(); inp.value = ""; inp.blur();
+      P = apply(P, { t:"guess", p, v:+d }, Date.now()); renderGame();
+    }));
+  }
+  N.forEach((_, p) => { const el = $("#q" + p); if (!el) return; const d = G.done[p];
+    el.classList.toggle("done", d); el.querySelector("form").hidden = d; el.querySelector(".lk").hidden = !d; });
+}
+
+function renderOver(G, me){
+  const ov = $("#overlay");
+  if (G.phase !== "OVER") { ov.hidden = true; return; }
+  const N = G.names; const order = N.map((_, p) => p).sort((a, b) => G.scores[b] - G.scores[a]);
+  const best = G.scores[order[0]]; const winners = order.filter(p => G.scores[p] === best);
+  const ek = "over" + G.seq;
+  if (ov.dataset.k !== ek) {
+    ov.dataset.k = ek;
+    const iWin = me < 0 || winners.includes(me);
+    if (fresh()) setTimeout(() => { SFX[iWin ? "win" : "lose"](); confetti(iWin ? ["#cf2a2a","#2457c9","#2f8f46","#f2c230","#1b1c22"] : ["#8a8c84","#a9aba2","#1b1c22"]); }, 300);
+    const can = mode === "pass" || isHost();
+    const wc = winners.length > 1 ? "var(--ink)" : `var(--p${winners[0] + 1})`;
+    ov.innerHTML = `<h2>FINAL WALLETS · MOST CASH WINS</h2>
+      <div class="res" style="--wc:${wc}"><div class="who">${winners.map(p => esc(N[p])).join(" &amp; ")}</div><div class="what">${winners.length > 1 ? "TIE!" : "WINS!"}</div><div class="sub">${inr(best)} left of ${inr(START)} after ${G.rounds} products</div></div>
+      <div class="final">${order.map((p, i) => `<div class="pr box" style="--pc:var(--p${p + 1})"><span class="rk">${i + 1}</span><span class="nm">${esc(N[p])}${p === me ? " (YOU)" : ""}</span><span class="st"></span><span class="tot${G.scores[p] < 0 ? " neg" : ""}">${inr(G.scores[p])}</span></div>`).join("")}</div>
+      <div class="stack">${can ? `<button class="btn" id="againBtn" data-snd="none">Play again</button>` : `<p class="wait">Waiting for the host to start a rematch</p>`}
+      <button class="btn ghost back" id="exitBtn">Exit</button></div>`;
+    const a = $("#againBtn"); if (a) a.onclick = () => { SFX.start(); mode === "pass" ? passAgain() : hostAgain(); };
+    $("#exitBtn").onclick = () => mode === "pass" ? passExit() : leaveRoom();
+  }
+  ov.hidden = false;
+}
+
+function tick(){
+  const G = curG(); if (!G || $("#game").hidden) return;
+  const t = $("#timer");
+  if (G.phase === "GUESS" && G.ends) {
+    const s = Math.max(0, Math.ceil((G.ends + clockOff() - Date.now()) / 1000));
+    t.textContent = String(s).padStart(2, "0"); t.classList.toggle("hot", s <= 5 && s > 0);
+    if (s !== lastSec) { const mine = mode === "pass" || (myIdx() >= 0 && !G.done[myIdx()]); if (s <= 5 && s > 0 && mine) SFX.tick(); lastSec = s; }
+  } else { t.textContent = G.phase === "OVER" ? "END" : "--"; t.classList.remove("hot"); lastSec = -1; }
+  if (mode === "pass") { if (P.phase === "GUESS" && P.ends && Date.now() >= P.ends) { P = apply(P, { t:"to" }, Date.now()); renderGame(); } }
+  else hostEngine();
+}
+setInterval(tick, 200);
+
+/* input: digits only, shown with Indian commas */
+const gIn = $("#gIn");
+const digits = v => String(v || "").replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9);
+gIn.addEventListener("input", () => { const d = digits(gIn.value); gIn.value = d ? num(+d) : ""; });
+$("#gZero").addEventListener("mousedown", e => e.preventDefault());
+$("#gGo").addEventListener("mousedown", e => e.preventDefault());
+$("#gZero").onclick = () => { const d = digits(gIn.value); if (!d) { toast("Type a number first."); return; } const nd = (d + "000").slice(0, 9); gIn.value = num(+nd); SFX.click(); };
+$("#gForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const G = curG(); if (!G || G.phase !== "GUESS") return;
+  const d = digits(gIn.value); if (!d) { toast("Type your price first."); return; }
+  SFX.lock(); gIn.value = ""; gIn.blur();
+  if (mode === "pass") { P = apply(P, { t:"guess", v:+d }, Date.now()); renderGame(); }
+  else sendGuess(+d);
+});
+$("#nextBtn").onclick = () => { SFX.start(); if (mode === "pass") { P = apply(P, { t:"next" }, Date.now()); renderGame(); } else if (isHost()) hostApply({ t:"next" }); };
+$("#menuBtn").onclick = () => { const G = curG(); const live = G && G.phase !== "OVER";
+  $("#mNote").textContent = live ? (mode === "pass" ? "This ends the game." : isHost() ? "You are the host. Leaving closes the room for everyone." : "The game carries on without you.") : ""; $("#menu").hidden = false; };
+$("#mResume").onclick = () => $("#menu").hidden = true;
+$("#mLeave").onclick = () => { $("#menu").hidden = true; mode === "pass" ? passExit() : leaveRoom(); };
+function resetFx(){ lastRound = ""; lastRev = ""; overKey = ""; quadKey = ""; $("#board").dataset.h = ""; $("#overlay").dataset.k = ""; }
+
+/* desktop / mobile layout toggle (mobile by default, same as the other games) */
+let desk = false;
+function applyMode(d){ document.body.classList.toggle("desk", d); const l = d ? "Switch to mobile mode" : "Switch to desktop mode"; $("#modeTog").textContent = l; $("#mMode").textContent = l; }
+applyMode(desk);
+$("#modeTog").onclick = () => { desk = !desk; applyMode(desk); SFX.click(); };
+$("#mMode").onclick = () => { desk = !desk; applyMode(desk); $("#menu").hidden = true; };
+
+/* fullscreen on first tap (where the browser allows it) */
+function goFull(){ const d = document.documentElement; const fn = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) { try { const p = fn.call(d, {navigationUI:"hide"}); if (p && p.catch) p.catch(() => {}); } catch(e) {} } }
+document.addEventListener("pointerup", goFull, {once:true});
+document.addEventListener("keydown", goFull, {once:true});
+
+/* =====================================================================
+   PASS & PLAY
+   ===================================================================== */
+$("#goPass").onclick = () => { const n = cleanName($("#nick").value); if (n && !$("#pn0").value) $("#pn0").value = n; $("#passErr").textContent = ""; show("pass"); };
+$("#passBack").onclick = () => show("home");
+$("#doPass").onclick = () => {
+  const ns = [0,1,2,3].map(i => cleanName($("#pn" + i).value)).filter(Boolean);
+  if (ns.length < 2) { $("#passErr").textContent = "Enter at least two names."; return; }
+  if (new Set(ns).size !== ns.length) { $("#passErr").textContent = "Use different names."; return; }
+  SFX.start(); mode = "pass"; resetFx(); animFrom = 0;
+  P = newGame(ns, chipVal($("#pRounds")), chipVal($("#pPack")), Date.now(), true);
+  $("#overlay").hidden = true; show("game"); renderGame();
+};
+function passAgain(){ resetFx(); P = newGame(P.names, P.rounds, P.pack, Date.now(), true); $("#overlay").hidden = true; renderGame(); }
+function passExit(){ P = null; mode = "home"; $("#overlay").hidden = true; gIn.blur(); show("home"); }
+
+/* =====================================================================
+   ONLINE: the host's phone runs the rules; others send guesses.
+   rooms/{code}            room + game state (host writes)
+   rooms/{code}/players/*  name + heartbeat (each player writes own)
+   rooms/{code}/a/*        guesses (each player writes own)
+   ===================================================================== */
+let SHARED = null, store = null;
+let S = { code:null, room:null, players:[], acts:{}, unsubs:[], hb:null, off:0 };
+let pendingRk = -1, enteredAt = 0;
+const doneA = new Set();
+const R = () => S.room;
+const pl = id => S.players.find(p => p.id === id);
+const isHost = () => !!(R() && R().host === PID);
+const alive = p => p && !p.left;
+const roomRef = () => store.doc("rooms/" + S.code);
+const myRef = () => store.doc(`rooms/${S.code}/players/${PID}`);
+const strip = o => { const x = {...o}; delete x.id; return x; };
+let roomChain = Promise.resolve();
+function writeRoom(next){ S.room = next; roomChain = roomChain.then(() => roomRef().set(next)).catch(() => toast("Couldn't update the room. Retrying.")); return roomChain; }
+
+function needNick(){ const n = cleanName($("#nick").value); if (!n) { $("#homeErr").textContent = "Type your name first."; $("#nick").focus(); return null; } ls.set("gp_name", n); $("#homeErr").textContent = ""; return n; }
+$("#nick").value = ls.get("gp_name") || "";
+$("#goCreate").onclick = async () => {
+  const nick = needNick(); if (!nick) return;
+  if (!SHARED) { $("#homeErr").textContent = "Online rooms aren't available in this view. Try pass & play."; return; }
+  const b = $("#goCreate"); b.disabled = true;
+  try {
+    store = SHARED; let code = null;
+    for (const w of roomCodes()) { if (!(await store.doc("rooms/" + w).get()).exists) { code = w; break; } }
+    if (!code) throw new Error("No free room code right now. Try again.");
+    const now = Date.now();
+    await store.doc("rooms/" + code).create({ code, host:PID, phase:"LOBBY", order:[PID], cfg:{ rounds:7, pack:"mix" }, g:null, updatedAt:now });
+    await store.doc(`rooms/${code}/players/${PID}`).set({ name:nick, joinedAt:now, hb:now, left:false });
+    SFX.start(); enterRoom(code);
+  } catch(e) { $("#homeErr").textContent = e.message || "Couldn't create the room. Try again."; }
+  b.disabled = false;
+};
+$("#goJoin").onclick = () => { if (!needNick()) return; if (!SHARED) { $("#homeErr").textContent = "Online rooms aren't available in this view. Try pass & play."; return; } $("#joinErr").textContent = ""; show("join"); setTimeout(() => $("#codeIn").focus(), 50); };
+$("#joinBack").onclick = () => show("home");
+$("#codeIn").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,""));
+$("#codeIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#doJoin").click(); });
+$("#doJoin").onclick = async () => {
+  const code = $("#codeIn").value.trim(); const nick = cleanName($("#nick").value) || "PLAYER";
+  if (!/^[A-Z]{4}$/.test(code)) { $("#joinErr").textContent = "Room codes are exactly 4 letters."; return; }
+  const b = $("#doJoin"); b.disabled = true; $("#joinErr").textContent = "";
+  try {
+    store = SHARED;
+    const snap = await store.doc("rooms/" + code).get();
+    if (!snap.exists || snap.data().phase === "CLOSED") throw new Error("No room called " + code + ". Check the code.");
+    const r = snap.data();
+    const ps = (await store.collection(`rooms/${code}/players`).get()).docs.map(d => ({id:d.id, ...d.data()}));
+    if (!ps.find(p => p.id === PID && !p.left)) {
+      if (r.phase !== "LOBBY") throw new Error("Room " + code + " is already playing.");
+      if (ps.filter(alive).length >= MAXP) throw new Error("Room " + code + " is full (4 players).");
+      await store.doc(`rooms/${code}/players/${PID}`).set({ name:nick, joinedAt:Date.now(), hb:Date.now(), left:false });
+    }
+    SFX.start(); enterRoom(code);
+  } catch(e) { $("#joinErr").textContent = e.code === "invalid_argument" || e.code === "not_granted" ? "Unable to join. Check the room code." : (e.message || "Couldn't join. Try again."); }
+  b.disabled = false;
+};
+
+function enterRoom(code){
+  leaveSubs(); mode = "online"; S.code = code; S.room = null; S.players = []; S.acts = {};
+  doneA.clear(); pendingRk = -1; resetFx();
+  enteredAt = Date.now(); animFrom = enteredAt + 1500;
+  ls.set("gp_room", code);
+  S.unsubs.push(roomRef().onSnapshot(s => { const d = s.exists ? s.data() : null;
+    if (d && d.host !== PID) S.off = Date.now() - (d.updatedAt || Date.now());
+    if (!isHost() || !S.room || !d || (d.updatedAt || 0) >= (S.room.updatedAt || 0)) S.room = d;
+    onState(); }, () => toast("Lost connection. Reconnecting...")));
+  S.unsubs.push(store.collection(`rooms/${code}/players`).onSnapshot(s => { S.players = s.docs.map(d => ({id:d.id, ...d.data()})); onState(); }));
+  S.unsubs.push(store.collection(`rooms/${code}/a`).onSnapshot(s => { const o = {}; s.docs.forEach(d => o[d.id] = {id:d.id, ...d.data()}); S.acts = o; hostEngine(); }));
+  S.hb = setInterval(beat, HB_MS);
+  show("lobby");
+}
+function beat(){ const me = pl(PID); if (!me || me.left || !S.code) return; myRef().set({...strip(me), hb:Date.now()}).catch(() => {}); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.code) beat(); });
+function leaveSubs(){ S.unsubs.forEach(u => { try { u(); } catch(e) {} }); S.unsubs = []; clearInterval(S.hb); }
+function goHome(){ leaveSubs(); ls.del("gp_room"); S = { code:null, room:null, players:[], acts:{}, unsubs:[], hb:null, off:0 }; mode = "home"; $("#menu").hidden = true; $("#overlay").hidden = true; gIn.blur(); show("home"); }
+async function leaveRoom(){
+  const r = R(); const me = pl(PID);
+  try { if (me) await myRef().set({...strip(me), left:true}); if (r && isHost()) await roomRef().set({...r, phase:"CLOSED", updatedAt:Date.now()}); } catch(e) {}
+  goHome();
+}
+$("#leaveLobby").onclick = leaveRoom;
+$("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(S.code); toast("Code copied: " + S.code); } catch(e) { toast("Room code: " + S.code); } };
+
+/* lobby */
+chipGroup($("#lRounds"), v => { const r = R(); if (isHost() && r) { writeRoom({...r, cfg:{...r.cfg, rounds:+v}, updatedAt:Date.now()}); onState(); } });
+chipGroup($("#lPack"), v => { const r = R(); if (isHost() && r) { writeRoom({...r, cfg:{...r.cfg, pack:v}, updatedAt:Date.now()}); onState(); } });
+function renderLobby(){
+  const r = R(); const ids = r.order || [];
+  $("#lCode").textContent = S.code;
+  $("#slots").innerHTML = [0,1,2,3].map(i => { const p = pl(ids[i]);
+    if (!p || p.left) return `<div class="slot empty"><div class="k">PLAYER ${i+1}</div><div class="nm">${i < 2 ? "WAITING..." : "OPTIONAL"}</div></div>`;
+    return `<div class="slot box" style="--pc:var(--p${i+1})"><div class="k">PLAYER ${i+1}${p.id===r.host?" · HOST":""}${p.id===PID?" · YOU":""}</div><div class="nm">${esc(p.name)}</div></div>`; }).join("");
+  setChip($("#lRounds"), r.cfg.rounds); setChip($("#lPack"), r.cfg.pack);
+  [$("#lRounds"), $("#lPack")].forEach(el => { el.classList.toggle("ro", !isHost()); el.querySelectorAll(".chip").forEach(c => c.disabled = !isHost()); });
+  const ok = ids.length >= 2 && ids.every(id => alive(pl(id)));
+  const act = $("#lobbyAct");
+  const h = isHost() ? `<button class="btn" id="beginBtn" data-snd="none" ${ok ? "" : "disabled"}>Start with ${ids.length} player${ids.length > 1 ? "s" : ""}</button>${ok ? "" : `<p class="wait" style="margin-top:10px">Share the code. Need at least 2 players.</p>`}`
+                     : `<p class="wait">The host picks rounds and products, then starts</p>`;
+  if (act.dataset.h !== h) { act.innerHTML = h; act.dataset.h = h; const bb = $("#beginBtn"); if (bb) bb.onclick = startOnline; }
+}
+function startOnline(){
+  const r = R(); if (!isHost() || r.order.length < 2) return;
+  SFX.start(); doneA.clear();
+  const names = r.order.map(id => (pl(id) || {}).name || "PLAYER");
+  writeRoom({...r, phase:"PLAY", g:newGame(names, r.cfg.rounds, r.cfg.pack, Date.now(), false), updatedAt:Date.now()});
+  onState();
+}
+function hostAgain(){ const r = R(); if (!isHost()) return; resetFx(); writeRoom({...r, g:newGame(r.g.names, r.cfg.rounds, r.cfg.pack, Date.now(), false), updatedAt:Date.now()}); onState(); }
+function hostSync(){
+  const r = R(); if (!isHost() || r.phase !== "LOBBY") return;
+  const ps = S.players.filter(alive).sort((a,b) => a.joinedAt - b.joinedAt || (a.id < b.id ? -1 : 1)).map(p => p.id);
+  const ord = [r.host, ...ps.filter(x => x !== r.host)].slice(0, MAXP);
+  if (ord.join() !== (r.order||[]).join()) writeRoom({...r, order:ord, updatedAt:Date.now()});
+}
+
+/* guesses */
+async function sendGuess(v){
+  const G = R().g; const me = myIdx(); if (me < 0) return;
+  pendingRk = G.ri; renderGame();
+  try { await store.doc(`rooms/${S.code}/a/${G.ri}_${PID}_${rid()}`).set({ t:"guess", v, p:me, ri:G.ri, item:G.items[G.ri], at:Date.now() }); }
+  catch(e) { pendingRk = -1; toast("Couldn't send. Try again."); renderGame(); }
+}
+function hostApply(a){ const r = R(); const G = apply(r.g, a, Date.now()); if (G === r.g) return; writeRoom({...r, g:G, updatedAt:Date.now()}); onState(); }
+function goneIdx(r){ return (r.order || []).map((id, i) => { const p = pl(id); return !p || p.left || (p.hb && Date.now() - p.hb > STALE_MS) ? i : -1; }).filter(i => i >= 0); }
+function hostEngine(){
+  const r = R(); if (mode !== "online" || !isHost() || !r || r.phase !== "PLAY" || !r.g) return;
+  let G = r.g; const now = Date.now(); let changed = false; const gone = goneIdx(r);
+  const acts = Object.values(S.acts).filter(a => !doneA.has(a.id)).sort((a,b) => a.at - b.at);
+  for (const a of acts) {
+    doneA.add(a.id);
+    if (a.t === "guess" && G.phase === "GUESS" && a.ri === G.ri && a.item === G.items[G.ri]) { const G2 = apply(G, {...a, gone}, now); if (G2 !== G) { G = G2; changed = true; } }
+  }
+  if (G.phase === "GUESS" && !changed && gone.length && G.done.every((d, i) => d || gone.includes(i))) { G = apply(G, { t:"to" }, now); changed = true; }
+  if (!changed && G.phase === "GUESS" && G.ends && now > G.ends + 600) { G = apply(G, { t:"to" }, now); changed = true; }
+  if (changed) { writeRoom({...r, g:G, updatedAt:Date.now()}); onState(); }
+}
+function onState(){
+  if (mode !== "online" || !S.code) return;
+  const r = R();
+  if (!r || r.phase === "CLOSED") { if (Date.now() - enteredAt > 3000 || (r && r.phase === "CLOSED")) { if (!isHost()) toast("The host closed the room."); goHome(); } return; }
+  const me = pl(PID);
+  if (me && me.left) { goHome(); return; }
+  if (r.phase === "LOBBY" && (r.order||[]).length >= MAXP && !r.order.includes(PID) && Date.now() - enteredAt > 2000) { toast("Room " + S.code + " is full."); if (me) myRef().delete().catch(()=>{}); goHome(); return; }
+  if (r.g && pendingRk !== -1 && (r.g.ri !== pendingRk || r.g.done[myIdx()])) pendingRk = -1;
+  if (r.phase === "LOBBY") { show("lobby"); renderLobby(); hostSync(); }
+  else if (r.phase === "PLAY" && r.g) { if ($("#game").hidden) show("game"); renderGame(); }
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  try { SHARED = roomStore(PID); } catch(e) { SHARED = null; }
+  const back = ls.get("gp_room");
+  if (SHARED && back && mode === "home" && !$("#home").hidden) {
+    try { store = SHARED; const me = await store.doc(`rooms/${back}/players/${PID}`).get(); const rm = await store.doc("rooms/" + back).get();
+      if (me.exists && !me.data().left && rm.exists && rm.data().phase !== "CLOSED") { enterRoom(back); toast("Reconnected to room " + back); } else ls.del("gp_room"); } catch(e) {}
+  }
+})();
+</script>
+
+<a href="/" id="volt-home">◀ VOLT</a></body></html>
