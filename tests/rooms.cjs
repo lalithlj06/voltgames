@@ -20,9 +20,17 @@ async function run(browser,game){
  await a.waitForSelector('#lCode:visible')
  await a.waitForFunction(()=>/^[A-Z]{4}$/.test(document.querySelector('#lCode').textContent))
  const code=await a.textContent('#lCode')
- await b.click('#goJoin')
+ if(process.env.TEST_INVITES){
+ await b.goto(base+"/"+game+"/#room="+code)
+ await b.fill("#nick","BOB")
+ await b.waitForFunction(expected=>document.querySelector("#codeIn").value===expected,code)
+ assert.equal(await b.inputValue("#codeIn"),code)
+ await b.click("#goJoin")
+ }else{
+ await b.click("#goJoin")
  await b.fill('#codeIn',code)
  await b.click('#doJoin')
+ }
  await b.waitForSelector('#lCode:visible')
  await a.waitForFunction(()=>document.body.innerText.includes('BOB'))
  await b.reload()

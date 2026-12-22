@@ -1,10 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Numble</title>
-
-
-
-
-<style>
+<!DOCTYPE html>
+<html lang="en" data-game="numble">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e3">
+<title>Numble · VOLT</title>
+<meta name="description" content="Play Numble with friends on VOLT.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{margin:0}
 /* Same cartridge look as Top 100. One fixed phone screen: HUD, two 6x4 boards side by side, input slots, 12-key pad. */
 :root{
   /* NUMBLE palette: warm paper, deep indigo ink, violet accent (Top 100 is grey console + red) */
@@ -185,13 +188,18 @@ body.desk .half .err{font-size:8px}
 body.desk #overlay{left:50%;right:auto;width:min(560px,90%);transform:translateX(-50%)}
 @media (max-height:640px){ .key{height:38px;font-size:13px} .slotsin i{width:34px;height:34px;font-size:14px} .inbar{min-height:72px} .pl{padding:4px} }
 @media (prefers-reduced-motion:reduce){.t.fl,.t.P,.timer.hot,.slotsin.shake{animation:none}.btn:active,.key:active{transform:none}}
-</style><link rel="stylesheet" href="/volt.css"><script src="/rooms.js"></script><link rel="icon" href="/bolt.svg"></head><body>
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
 
 <div id="app">
   <button class="ico sndfix off" id="sndBtn" aria-label="Sound on or off" data-snd="none"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-4v12l-4-4H1z"/><path id="sndWave" d="M10 5h1v6h-1zM12 3h1v10h-1z"/><path id="sndX" d="M10 5h2v2h-2zM12 7h2v2h-2zM14 5h1v2h-1zM10 9h2v2h-2zM14 9h1v2h-1z"/></svg></button>
 
   <section class="screen" id="home">
+    <a class="ico volt-home" href="../index.html" aria-label="All games"><svg viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-2v6H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg></a>
     <div class="cart box">
+      <div class="stackicon" aria-hidden="true"><i class="l3"></i><i class="l2"></i><i class="l1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="5" width="3.5" height="5" fill="#2b2340"/><rect x="4.2" y="5" width="3.5" height="5" fill="#ffd23f"/><rect x="8.4" y="5" width="3.5" height="5" fill="#fff"/><rect x="12.5" y="5" width="3.5" height="5" fill="#2b2340"/><text x="1.75" y="9" font-size="4" text-anchor="middle" fill="#6bd98a" font-family="Press Start 2P">4</text><text x="5.95" y="9" font-size="4" text-anchor="middle" fill="#2b2340" font-family="Press Start 2P">7</text><text x="10.15" y="9" font-size="4" text-anchor="middle" fill="#2b2340" font-family="Press Start 2P">2</text><text x="14.25" y="9" font-size="4" text-anchor="middle" fill="#6bd98a" font-family="Press Start 2P">9</text><rect x="0" y="11.5" width="16" height="1" fill="#2b2340" opacity=".35"/><rect x="0" y="2" width="16" height="1" fill="#2b2340" opacity=".35"/></svg></i></div>
       <h1 class="logo">NUMBLE<small>THINK FAST OR STAY LAST</small></h1>
       <div class="legend"><i style="background:var(--g)">4</i><i style="background:var(--y)">2</i><i style="background:var(--x)">9</i><i style="background:var(--g)">0</i></div>
     </div>
@@ -305,11 +313,11 @@ body.desk #overlay{left:50%;right:auto;width:min(560px,90%);transform:translateX
 <div class="toast" id="toast" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
+<script src="/rooms.js"></script>
 <script>
 const TURN_MS = 30000, MAXG = 6, HB_MS = 6000, GONE_MS = 60000, STALE_MS = 15000;
-const INVITE_URL = location.origin + location.pathname;
 const WORDS = "KODA PLAY NOVA MINT BOLT CUBE DASH ECHO FUZZ GLOW HAZE JADE KITE LYNX MAZE NEON PUMA QUAD RUBY SAGE TACO VIBE WAVE YETI ZEST BYTE CAPE DUKE FERN GUSH HUSK JAZZ KALE LUNA MUSE NAVY PERK RAVE SNAP TUNE VASE WREN ZANY BEAM CRUX DUNE FABLE".split(" ").filter(w => w.length === 4);
-const ERR_DUP = "IVAILD GUESS : Put unique digits only";
+const ERR_DUP = "INVALID GUESS: USE 4 DIFFERENT DIGITS";
 
 const rid = () => Math.random().toString(36).slice(2,10);
 const mk = s => ({ get(k){ try { return s().getItem(k); } catch(e) { return null; } }, set(k,v){ try { s().setItem(k,v); } catch(e) {} }, del(k){ try { s().removeItem(k); } catch(e) {} } });
@@ -698,7 +706,6 @@ async function leaveGame(){
 }
 $("#leaveLobby").onclick = leaveLobby;
 $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(S.code); toast("Code copied: " + S.code); } catch(e) { toast("Code: " + S.code); } };
-$("#copyLink").onclick = async () => { const t = `Play NUMBLE with me! Room code: ${S.code}` + (INVITE_URL ? `\nOpen ${INVITE_URL} then tap Join room.` : ""); try { await navigator.clipboard.writeText(t); toast("Invite copied"); } catch(e) { toast("Room code: " + S.code); } };
 
 /* ---------- lobby ---------- */
 let lMask = true;
@@ -854,6 +861,7 @@ document.addEventListener("pointerup", goFull, {once:true});
 document.addEventListener("keydown", goFull, {once:true});
 
 /* ---------- boot ---------- */
+VOLT.boot("nb_room");   /* invite links */
 (async () => {
   try { SHARED = roomStore(PID); } catch(e) { SHARED = null; }
   const pre = new URLSearchParams(location.search).get("room") || (location.hash.match(/room=([A-Za-z]{4})/) || [])[1];
@@ -864,6 +872,8 @@ document.addEventListener("keydown", goFull, {once:true});
       if (me.exists && !me.data().left && rm.exists) { enterRoom(back); toast("Reconnected to room " + back); } else ls.del("nb_room"); } catch(e) {}
   }
 })();
-</script>
 
-<a href="/" id="volt-home">◀ VOLT</a></body></html>
+$("#copyLink").onclick = () => VOLT.copyInvite("NUMBLE", S.code, toast);
+
+</script>
+</body></html>

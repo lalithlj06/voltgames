@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hand Cricket</title>
-
-
-
-
-<style>
+<html lang="en" data-game="cricket">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e3">
+<title>Hand Cricket · VOLT</title>
+<meta name="description" content="Play Hand Cricket with friends on VOLT.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{margin:0}
 /* HAND CRICKET palette: sky blue stadium, navy ink, scoreboard orange */
 :root{
   --bg:#dcecf8; --panel:#fdfdf8; --ink:#13254a; --muted:#6b7895; --dot:#aeb9cc;
@@ -174,12 +176,17 @@ body.desk .banner{font-size:30px}
 body.desk #overlay{left:50%;right:auto;width:min(560px,90%);transform:translateX(-50%)}
 @media (max-height:680px){ .key{height:42px;font-size:14px} .half .key{height:34px;font-size:12px} .half .done{height:73px} .board{padding:5px 8px;gap:3px} .inn .sc{font-size:13px} }
 @media (prefers-reduced-motion:reduce){.num.pop,.banner.go,.timer.hot{animation:none}.btn:active,.key:active{transform:none}}
-</style><link rel="stylesheet" href="/volt.css"><script src="/rooms.js"></script><link rel="icon" href="/bolt.svg"></head><body>
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
 <div id="app">
   <button class="ico sndfix" id="sndBtn" aria-label="Sound on or off" data-snd="none"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-4v12l-4-4H1z"/><path id="sndWave" d="M10 5h1v6h-1zM12 3h1v10h-1z"/><path id="sndX" d="M10 5h2v2h-2zM12 7h2v2h-2zM14 5h1v2h-1zM10 9h2v2h-2zM14 9h1v2h-1z"/></svg></button>
 
   <section class="screen" id="home">
+    <a class="ico volt-home" href="../index.html" aria-label="All games"><svg viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-2v6H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg></a>
     <div class="cart box">
+      <div class="stackicon" aria-hidden="true"><i class="l3"></i><i class="l2"></i><i class="l1"><svg viewBox="0 0 16 16" aria-hidden="true"><g transform="rotate(-40 8 8)"><rect x="6.5" y="0" width="3" height="4" fill="#2b2340"/><rect x="5.5" y="4" width="5" height="11" rx="1" fill="#fff" stroke="#2b2340" stroke-width=".8"/><rect x="7.5" y="5.5" width="1" height="8" fill="#2b2340" opacity=".25"/></g><circle cx="12.5" cy="12.5" r="2.4" fill="#ff5e5b" stroke="#2b2340" stroke-width=".7"/><path d="M11 12.2 Q12.5 11.2 14 12.2" stroke="#fff" stroke-width=".5" fill="none"/></svg></i></div>
       <h1 class="logo">HAND<br>CRICKET<small>SAME NUMBER = OUT</small></h1>
       <div class="legend"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i style="background:var(--red)">6</i></div>
     </div>
@@ -262,9 +269,9 @@ body.desk #overlay{left:50%;right:auto;width:min(560px,90%);transform:translateX
 <div class="toast" id="toast" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
+<script src="/rooms.js"></script>
 <script>
 const THROW_MS = 10000, PICK_MS = 15000, REVEAL_MS = 1500, BACKUP_MS = 8000, HB_MS = 6000, GONE_MS = 60000;
-const INVITE_URL = location.origin + location.pathname;
 const WORDS = "KODA PLAY NOVA MINT BOLT CUBE DASH ECHO FUZZ GLOW HAZE JADE KITE LYNX MAZE NEON PUMA QUAD RUBY SAGE TACO VIBE WAVE YETI ZEST BYTE CAPE DUKE FERN GUSH HUSK JAZZ KALE LUNA MUSE NAVY PERK RAVE SNAP TUNE VASE WREN ZANY BEAM CRUX DUNE SIXR BATS".split(" ").filter(w => w.length === 4);
 const WK_OPTS = [1,2,3], OV_OPTS = [1,2,5,0];
 
@@ -400,7 +407,7 @@ function renderGame(M, d, you){
   const revealing = Date.now() < revealUntil;
   const S = d.sim;
   // HUD
-  const lbl = d.step === "call" || d.step === "throw" ? "TOSS" : d.step === "choose" ? "TOSS WON" : d.step === "ended" ? "FULL TIME" : `INNINGS ${S.i+1} · BALL ${S.inn[S.i].b+1}`;
+  const lbl = d.step === "call" || d.step === "throw" ? "TOSS" : d.step === "choose" ? "TOSS WON" : d.step === "ended" ? "FULL TIME" : `INN ${S.i+1} · BALL ${S.inn[S.i].b+1}`;
   $("#rLabel").textContent = lbl;
   $("#rSub").textContent = (mode === "pass" ? "PASS & PLAY" : "ONLINE · ROOM " + O.code) + ` · ${M.wk} WKT · ${ovLbl(M.ov)}`;
   // scoreboard
@@ -592,7 +599,7 @@ function writeRoom(patch){ roomChain = roomChain.then(() => roomRef().set({...R(
 function onlineMatch(){
   const r = R(); if (!r || r.phase !== "GAME" || (r.order||[]).length < 2) return null;
   const ids = r.order; const throws = {};
-  Object.values(O.t).forEach(t => { if (t.game !== r.game) return; const i = ids.indexOf(t.pid); if (i < 0) return; (throws[t.seq] || (throws[t.seq] = [0,0]))[i] = t.v; });
+  Object.values(O.t).forEach(t => { if (t.game !== r.game) return; const i = ids.indexOf(t.pid); if (i < 0) return; (throws[t.seq] || (throws[t.seq] = [0,0]))[i] = Math.min(6, Math.max(1, Math.round(+t.v) || 1)); });
   return { names: ids.map(id => (pl(id) || {}).name || "PLAYER"), wk:r.wk, ov:r.ov, caller:1, call:r.call || null, throws,
     firstBat: r.firstBat ? ids.indexOf(r.firstBat) : null, forfeit: r.forfeit ? ids.indexOf(r.forfeit) : null, game:r.game };
 }
@@ -601,6 +608,7 @@ function writeThrow(pid, seq, v){ const r = R(); const id = `${r.game}_${seq}_${
   store.doc(`rooms/${O.code}/t/${id}`).set({ pid, seq, v, game:r.game, at:Date.now() }).catch(() => { done["w" + id] = 0; delete O.t[id]; toast("Couldn't send. Tap again."); render(); }); }
 function onlineAct(kind, who, n){
   const M = onlineMatch(); if (!M) return; const d = derive(M); const r = R(); const you = r.order.indexOf(PID);
+  if (kind !== "throw") { const k = "pick" + stepKey(M, d); if (Date.now() - (done[k] || 0) < 3000) return; done[k] = Date.now(); }   /* first tap counts */
   if ((kind === "odd" || kind === "even") && d.step === "call" && you === M.caller) writeRoom({ call:kind });
   else if ((kind === "bat" || kind === "bowl") && d.step === "choose" && you === d.tossW) { SFX.start(); writeRoom({ firstBat: kind === "bat" ? PID : r.order[1-you] }); }
   else if (kind === "throw" && (d.step === "throw" || d.step === "play") && Date.now() >= revealUntil) writeThrow(PID, d.seq, n);
@@ -687,7 +695,6 @@ async function leaveGame(){
 }
 $("#leaveLobby").onclick = leaveLobby;
 $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(O.code); toast("Code copied: " + O.code); } catch(e) { toast("Code: " + O.code); } };
-$("#copyLink").onclick = async () => { const t = `Play HAND CRICKET with me! Room code: ${O.code}` + (INVITE_URL ? `\nOpen ${INVITE_URL} then tap Join room.` : ""); try { await navigator.clipboard.writeText(t); toast("Invite copied"); } catch(e) { toast("Room code: " + O.code); } };
 
 function renderLobby(){
   const r = R(); $("#lCode").textContent = O.code;
@@ -734,6 +741,7 @@ document.addEventListener("pointerup", goFull, {once:true});
 document.addEventListener("keydown", goFull, {once:true});
 
 /* ---------- boot ---------- */
+VOLT.boot("hc_room");   /* invite links */
 (async () => {
   try { SHARED = roomStore(PID); } catch(e) { SHARED = null; }
   const pre = location.hash.match(/room-([A-Za-z]{4})/); if (pre) $("#codeIn").value = pre[1].toUpperCase();
@@ -743,5 +751,8 @@ document.addEventListener("keydown", goFull, {once:true});
       if (me.exists && !me.data().left && rm.exists) { enterRoom(back); toast("Reconnected to room " + back); } else ls.del("hc_room"); } catch(e) {}
   }
 })();
+
+$("#copyLink").onclick = () => VOLT.copyInvite("HAND CRICKET", O.code, toast);
+
 </script>
-<a href="/" id="volt-home">◀ VOLT</a></body></html>
+</body></html>
