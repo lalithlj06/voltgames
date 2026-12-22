@@ -4,18 +4,24 @@
   "description": "",
   "scripts": {
     "test": "node tests/api.cjs && node tests/local.cjs && node tests/rooms.cjs",
-    "start": "node dev.cjs"
+    "start": "node dev.cjs",
+    "build": "esbuild src/realtime.js --bundle --format=esm --minify --outfile=public/realtime.js",
+    "prestart": "npm run build",
+    "localdb": "npm run build && node tests/database.cjs"
   },
   "keywords": [],
   "author": "",
   "type": "commonjs",
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
-    "@fontsource/vt323": "^5.3.1",
-    "ioredis": "^6.2.0"
+    "@fontsource/vt323": "^5.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@supabase/realtime-js": "^2.121.0",
+    "esbuild": "^0.28.2",
     "express": "^5.3.0",
-    "playwright": "^1.66.1"
+    "playwright": "^1.66.1",
+    "ws": "^8.23.4"
   }
 }

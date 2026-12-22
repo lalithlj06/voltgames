@@ -4,6 +4,30 @@ function roomStore(pid){
   localStorage.setItem('volt-key',token)
   const listeners=new Set()
   let timer, busy=false, version, lastCode, pending=false
+  let subscription=null
+  function detach(){
+    const old=subscription
+    subscription=null
+    old?.close?.()
+  }
+  function watch(config){
+    if(!config){detach();return}
+    if(subscription?.topic===config.topic)return
+    detach()
+    const active=subscription={topic:config.topic,connected:false}
+    import('/realtime.js').then(({connect})=>{
+      if(subscription!==active)return
+      active.close=connect(config,()=>{
+        if(subscription===active && !document.hidden)schedule(35)
+      },connected=>{
+        if(subscription!==active)return
+        active.connected=connected
+        schedule()
+      })
+    }).catch(()=>{if(subscription===active)detach()})
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()})
+  window.addEventListener('online',()=>schedule())
   async function request(code,path,op,data,version){
     const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({game,code,pid,token,path,op,data,version}),signal:AbortSignal.timeout(9500)})
@@ -25,10 +49,11 @@ function roomStore(pid){
     const code=[...listeners][0]?.code
     if(!code)return
     busy=true
-    let delay=850
+    let delay=0
     try{
       const result=await request(code,'','read',null,lastCode===code?version:null)
-      if(result.unchanged)return
+      if(![...listeners].some(l=>l.code===code) || result.unchanged)return
+      watch(result.realtime)
       lastCode=code
       version=result.version
       for(const l of [...listeners]){
@@ -41,7 +66,7 @@ function roomStore(pid){
         }
       }
     }catch(e){delay=2400;for(const l of listeners)l.error?.(e)}
-    finally{busy=false;schedule(pending?0:delay);pending=false}
+    finally{busy=false;schedule(pending?0:delay||(document.hidden?30000:subscription?.connected?15000:1200));pending=false}
   }
   let chain=Promise.resolve()
   function ref(full,collection=false){
@@ -58,7 +83,10 @@ function roomStore(pid){
       onSnapshot(cb,error){
         const l={code,path,collection,cb,error}
         listeners.add(l);version=null;schedule()
-        return ()=>listeners.delete(l)
+        return ()=>{
+          listeners.delete(l)
+          if(!listeners.size){clearTimeout(timer);detach();version=null}
+        }
       }
     }
   }

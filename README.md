@@ -11,42 +11,38 @@ A six-game arcade built from the supplied HTML games. The entry page is in publi
 | Word Build | 2–4 | /words/ |
 | Hand Cricket | 2 | /cricket/ |
 
-## Deploy on Vercel
+## Supabase and Vercel
 
-1. Unzip the project. Push its contents to a GitHub repository, including api, public, package.json, package-lock.json and vercel.json at the root. Keep credentials out of Git.
-2. Create a Redis database with native TLS connections, for example Upstash Redis. Copy its **Redis connection string** from the database's connection settings. It should look like `rediss://default:PASSWORD@HOST:PORT`. The HTTPS REST URL and REST token will not work here.
-3. In Vercel, import the GitHub repository. Choose **Other** for the framework and leave the build command empty. The output directory is **public**, set in vercel.json. Vercel installs dependencies and serves api/rooms.js as a Node function. Use Node 24.
-4. Set the private environment variable **REDIS_URL** to the complete connection string for Production. Use a separate database for Preview deployments if needed. Deploy or redeploy after setting it. Choose a function region near Redis for faster turns.
-5. Open the deployed URL on two devices or in a normal and a private window. Pick the same game, create a room and join with the four-letter code. Keep the host tab open. In Numble both players must set a secret before the host can begin.
+Use Node 24. The Vercel build bundles the Realtime browser library into public/realtime.js. The game files and Vercel function deploy together.
 
-GitHub Pages alone cannot run the room API. Without REDIS_URL the hub and local modes still work. If creation fails, verify that the production environment has the native Redis URL, the database is reachable and the project was redeployed.
+1. Use a dedicated Supabase project. Apply supabase/migrations/202612220001_volt_rooms.sql in the SQL editor and then run supabase/cleanup.sql for hourly removal of expired records. Allow public Realtime channels for change notifications. No player data is sent over the channel.
+2. Generate a random 32-byte secret with a password manager. Keep it in Vercel as VOLT_GATEWAY_SECRET. Calculate its SHA-256 hex digest locally and insert only the digest into the private schema using the SQL below. The raw value must never be committed or used in frontend code.
+3. Also set SUPABASE_URL (the HTTPS project URL without a trailing slash) and SUPABASE_PUBLISHABLE_KEY (a key beginning with sb_publishable_) in Vercel. Never use a secret or service-role key for this setting. Use an isolated project for testing previews.
+4. Redeploy after changing environment variables. Run the tests against staging before deploying main. Switching databases starts with empty rooms, so let existing games finish before switching. Previous deployments can be restored for rollback.
 
-## Local development
-
-Use Node 24 and an accessible Redis server. For example, start a disposable Redis container in one terminal with Docker.
-
-```sh
-docker run --rm -p 127.0.0.1:6379:6379 redis:7-alpine
+```sql
+insert into volt_private.gateway(singleton,digest) values(true,'REPLACE_WITH_64_CHARACTER_HEX_DIGEST')
+on conflict (singleton) do update set digest=excluded.digest;
 ```
 
-In the project folder, run the following in a second terminal.
+## Local tests
 
 ```sh
 npm ci
-REDIS_URL=redis://127.0.0.1:6379 npm start
+npx playwright install chromium
+npm run localdb
 ```
 
-Visit http://127.0.0.1:3000. Keep the server running for tests.
+In another terminal run the suite against the in-memory development server.
 
 ```sh
-npx playwright install chromium
-npm test
+BASE_URL=http://127.0.0.1:3021 npm test
 ```
 
-Set CHROMIUM_PATH to use an existing Chromium executable. BASE_URL can point at a public staging deployment. Tests create temporary rooms. They exercise simultaneous joins, code collisions, cross-game isolation, permission checks, local setup, online joining, guest reload and a gameplay action in each game.
+Set CHROMIUM_PATH to an existing Chromium executable if needed. The development server uses PGlite to execute the actual PostgreSQL migration and simulates the Supabase REST and Realtime endpoints. It uses no cloud credentials. With the three cloud variables exported, npm start runs against Supabase on http://127.0.0.1:3000.
 
 ## How rooms work
 
-The browser uses public/rooms.js to poll the API about once per second per active player. Writes trigger a quicker refresh. The API stores one expiring record per game and room and uses Redis compare-and-set to handle competing joins. Records expire six hours after their last write, including heartbeats. Each browser profile keeps its own identity. Refresh in the same profile to reconnect. Two tabs sharing a profile count as the same player.
+Only the API has the gateway secret to read or update private records. Players have a browser-specific token. Each room has a revision checked on every write to prevent simultaneous joins from bypassing capacity. Rooms expire six hours after their last write. The Realtime channel uses a random topic to notify members to fetch authorized state. While connected, a 15-second check recovers missed notifications. When disconnected, clients check at 1.2-second intervals. Player heartbeats still generate traffic. Monitor Supabase Realtime, database and Vercel usage.
 
-This is designed for casual play with friends. A four-letter code is shareable and guessable. The games rely on player browsers for rules, timers and some private moves. A determined participant could inspect or alter game state. Avoid sensitive information or prize play. For public traffic, configure Vercel rate limits on /api/rooms, monitor function and Redis usage and review server-side move validation. Prices and survey results are game content from the original files.
+VOLT is intended for casual games. Keep the host tab open and use separate browser profiles for separate players. The clients implement game rules and timers. Participants could inspect game data or manipulate moves. Avoid sensitive data and prize play.
