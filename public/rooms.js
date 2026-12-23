@@ -93,8 +93,35 @@ function roomStore(pid){
   return {doc:path=>ref(path),collection:path=>ref(path,true)}
 }
 
-// Keep four-letter room codes without limiting a game to a short word list.
+// Draw distinct candidates so an occupied room cannot be picked twice.
 function roomCodes(){
-  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  return Array.from({length:10},()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>alphabet[n%26]).join(''))
+  const pool=ROOM_WORDS.slice()
+  const picks=crypto.getRandomValues(new Uint32Array(16))
+  return Array.from(picks,n=>pool.splice(n%pool.length,1)[0])
 }
+// Shared invite links and room prefill.
+const VOLT = {};
+(() => {
+  VOLT.invite = code => location.origin + location.pathname.replace(/index\.html$/, "") + "#room=" + code;
+  VOLT.copyInvite = async (title, code, toast) => {
+    const t = `Play ${title} with me on VOLT! Room code: ${code}\n${VOLT.invite(code)}`;
+    try { await navigator.clipboard.writeText(t); toast("Invite copied. Paste it to your friend."); } catch (e) { toast("Room code: " + code); }
+  };
+  VOLT.invited = (location.hash.match(/^#room=([A-Za-z]{4})$/) || [])[1];
+  if (VOLT.invited) VOLT.invited = VOLT.invited.toUpperCase();
+  VOLT.boot = roomKey => {         /* called by each game once its buttons are wired up */
+    const code = VOLT.invited; if (!code) return;
+    try { if (localStorage.getItem(roomKey) !== code) localStorage.removeItem(roomKey); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.search);
+    const $ = s => document.querySelector(s), jb = $("#goJoin"), cb = $("#goCreate");
+    $("#codeIn").value = code; jb.textContent = "Join room " + code; jb.classList.remove("alt"); cb.classList.add("alt");
+    jb.addEventListener("click", () => { if (!$("#join").hidden && $("#codeIn").value === code) $("#doJoin").click(); });
+    const back = () => { jb.textContent = "Join room"; jb.classList.add("alt"); cb.classList.remove("alt"); $("#codeIn").value = ""; };
+    $("#joinBack").addEventListener("click", back, { once: true });
+    new MutationObserver((_, o) => { if (!$("#lobby").hidden || !$("#game").hidden) { back(); o.disconnect(); } }).observe($("#lobby"), { attributes: true, attributeFilter: ["hidden"] });
+  };
+})();
+// A link opened over the same game only changes the fragment.
+window.addEventListener('hashchange', () => {
+  if (/^#room=[a-z]{4}$/i.test(location.hash) && !document.querySelector('#home').hidden) location.reload()
+})

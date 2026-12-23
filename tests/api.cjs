@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict')
 const {randomUUID,randomInt}=require('node:crypto')
 const base=process.env.BASE_URL||'http://127.0.0.1:3000'
-const code=Array.from({length:4},()=>String.fromCharCode(65+randomInt(26))).join('')
+const words=require('../public/room-words.js')
+let code='ZZZZ'
 const players=['pa','pb','pc'].map(pid=>({pid,token:randomUUID()}))
 async function call(i,op,path='',data,game='cricket'){
  const response=await fetch(base+'/api/rooms',{method:'POST',headers:{'content-type':'application/json'},
@@ -11,6 +12,11 @@ async function call(i,op,path='',data,game='cricket'){
 ;(async()=>{
  const create=()=>call(0,'create','',{code,host:'pa',phase:'LOBBY'})
  const join=i=>call(i,'set','players/'+players[i].pid,{name:players[i].pid})
+ assert.ok((await create()).error)
+ for(let attempt=0;attempt<20;attempt++){
+   code=words[randomInt(words.length)]
+   if((await call(0,'read')).docs['']===undefined) break
+ }
  assert.ok((await create()).ok)
  assert.ok((await create()).error)
  assert.ok((await join(0)).ok)

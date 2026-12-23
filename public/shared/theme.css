@@ -1,0 +1,119 @@
+/* VOLT theme: the home page look (cream dots, chunky ink outlines, layered cartridge colours) on every game.
+   Loaded after each game's own styles. Each game only sets --c1, --c2 (its cartridge colours) and --red (its dark accent). */
+@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"VT323";src:url(fonts/vt323.woff2) format("woff2");font-display:swap}
+:root{--bg:#fdf6e3;--panel:#fffdf6;--ink:#2b2340;--muted:#6d6285;--dot:#c9bfd6;--r:12px;
+  --out:0 0 0 3px var(--ink);--lay:0 0 0 3px var(--ink),4px 4px 0 3px var(--ink)}
+html[data-game=top100]{--c1:#ffd23f;--c2:#ff5e5b;--red:#c22f36}
+html[data-game=numble]{--c1:#6bd98a;--c2:#3fa7ff;--red:#1f7a45}
+html[data-game=feud]{--c1:#3fa7ff;--c2:#ffd23f;--red:#1560b0;--board:#2b2340;--boardHi:#463a68;--edge:#7364a0;--late:#5a4f7a;--lateTx:#e6dff5;--y:#ffd23f}
+html[data-game=price]{--c1:#ff8fb1;--c2:#6bd98a;--red:#b8305f;--tag:#ffd23f}
+html[data-game=words]{--c1:#b892ff;--c2:#ff8fb1;--red:#6a3fc4}
+html[data-game=cricket]{--c1:#ff9f43;--c2:#b892ff;--red:#b85208}
+html{background:var(--bg)}
+body{background:var(--bg) radial-gradient(#e9dfc4 1.2px,transparent 1.2px) 0 0/14px 14px!important;color:var(--ink);overscroll-behavior:none}
+
+/* cards, buttons, fields */
+.box,.panel{border-radius:var(--r);box-shadow:var(--lay)}
+.cart.box{border-radius:14px;box-shadow:0 0 0 3px var(--ink),5px 5px 0 0 var(--c2),5px 5px 0 3px var(--ink),10px 10px 0 3px var(--ink);margin-right:8px;margin-bottom:8px}
+.cart::before{display:none}
+.btn{background:var(--c1);color:var(--ink);border-radius:var(--r);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.35),var(--lay)}
+.btn:active{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 0 0 3px var(--ink),1px 1px 0 3px var(--ink)}
+.btn.alt{background:#fff}
+.btn.ghost,.btn.ghost:active{background:transparent;box-shadow:none}
+.field{border-radius:10px;box-shadow:inset 0 0 0 3px var(--ink)}
+.field:focus{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px var(--c1);outline:none}
+.ico{border-radius:10px}
+.sndfix,.homeSnd,.volt-home{background:#fff;color:var(--ink);box-shadow:var(--out),2px 2px 0 3px var(--ink);width:32px;height:32px}
+.ico.off{background:var(--dot);color:#fff}
+.key{border-radius:8px;box-shadow:0 0 0 2px var(--ink),3px 3px 0 2px var(--ink)}
+.key.go,.key.big{background:var(--c1);color:var(--ink)}
+.key.big.b2{background:#fff;color:var(--ink)}
+.key.on{background:var(--tc,var(--ink));color:#fff}
+.chips{gap:10px}
+.chips .chip,.chipb{border-radius:10px;box-shadow:0 0 0 3px var(--ink)}
+.chips .chip.on,.chipb.on,.tile.box.on{background:var(--c1);color:var(--ink)}
+.tile.box.on span{color:var(--ink)}
+.stepper button{border-radius:8px;color:#fff}
+.slot.empty{border-radius:var(--r);box-shadow:inset 0 0 0 2px var(--dot)}
+.toast{border-radius:10px;border:3px solid var(--c1);z-index:60}
+.err{color:#b3261e}
+.wait,.label{color:var(--muted)}
+
+/* logo and icon: same as the home page */
+.logo{color:var(--c1)!important;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),3px 3px 0 var(--c2),5px 5px 0 var(--ink)!important;letter-spacing:.05em}
+.logo small{color:var(--muted)!important;text-shadow:none!important}
+.stackicon{position:relative;width:54px;height:54px;margin:0 auto 12px}
+.stackicon i{position:absolute;inset:0;border:3px solid var(--ink);border-radius:12px}
+.stackicon .l3{background:var(--ink);transform:translate(6px,6px)}
+.stackicon .l2{background:var(--c2);transform:translate(3px,3px)}
+.stackicon .l1{background:var(--c1);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),inset 0 3px 0 rgba(255,255,255,.35)}
+.stackicon svg{width:68%;height:68%;shape-rendering:crispEdges}
+.legend,.mini,.htag{display:none!important}   /* replaced by the game's icon */
+
+/* every game's start screen: home button left, sound right, nothing overlapping */
+#home{position:relative;padding-top:46px!important;padding-bottom:30px!important;overflow:hidden auto;box-sizing:border-box;padding-left:4px!important;padding-right:8px!important;gap:16px}
+#home .stack{gap:14px}
+#home>.stack>.stack:first-child,#home .nickgrp{gap:7px!important;margin-top:0}
+#home .err{margin:-6px 0;min-height:10px}
+.volt-home{position:absolute;top:6px;left:4px;display:grid;place-items:center;border-radius:10px;z-index:5}
+.volt-home svg{width:18px;height:18px;fill:currentColor;shape-rendering:crispEdges}
+.homeSnd{top:6px;right:4px}
+.cart{padding:16px 12px 16px}
+#home .logo{margin-top:0}
+.modeTog,.corner{bottom:0}
+.corner{left:0}
+#home>*{flex-shrink:0}
+
+/* in-game bits */
+.panel h2,.sub{color:var(--muted)}
+.card{border-radius:var(--r)}
+.t,.slotsin i,.strikes i,.log i:not(.sep){border-radius:6px}
+.q.box{background:#fff}
+#game .board:not(.box){border-radius:var(--r)}
+html[data-game=feud] #game .board{box-shadow:var(--lay)}
+html[data-game=feud] #game .tile{border-radius:8px}
+html[data-game=words] #game .board{border-radius:8px;overflow:hidden}
+.bank b{border-radius:8px;color:#ffd23f}
+.half .btn,.ansrow .btn,.quad .btn,.gform .go{color:#fff;background:var(--pc,var(--tc,var(--red)))}
+.half .btn,.quad .btn,.mrow .btn{box-shadow:0 0 0 2px var(--ink),2px 2px 0 2px var(--ink)}
+.ansrow .btn,.gform .go{background:var(--tc,var(--red))}
+.buzz{border-radius:14px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 0 0 3px var(--ink),5px 5px 0 3px var(--ink)}
+.money{border-radius:10px}
+.art{border-radius:10px}
+.role,.badge,.log .lb,.hud .r em{border-radius:4px}
+.banner{border-radius:var(--r);box-shadow:var(--lay)}
+.mrow .who,.half.on .who{border-radius:6px}
+.res .what,.big{text-shadow:2px 2px 0 var(--ink)}
+.rank div{border-radius:8px}
+
+.volt-pill{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#ffd23f;font:8px "Press Start 2P",monospace;padding:8px 10px;border-radius:8px;z-index:70;pointer-events:none}
+
+/* small phones: keep every start screen on one page */
+@media (max-height:760px){ body:not(.desk) .stackicon{display:none} body:not(.desk) #home{gap:14px} body:not(.desk) #home .stack{gap:12px}
+  body:not(.desk) #home .btn{padding-block:12px} body:not(.desk) .how p{font-size:17px} body:not(.desk) .cart{padding:14px 12px} body:not(.desk) .how{padding:8px 12px;gap:3px} }
+@media (max-height:640px){ body:not(.desk) .logo{font-size:22px!important} body:not(.desk) .logo small{margin-top:9px;font-size:8px} body:not(.desk) .how p{font-size:15px} body:not(.desk) .how .fine{display:none}
+  body:not(.desk) #home{padding-top:42px!important;gap:13px} body:not(.desk) #home .field{padding-block:9px} body:not(.desk) #home .btn{padding-block:10px} body:not(.desk) #home .stack{gap:10px} }
+html[data-game=words] .how b{font-family:system-ui,sans-serif;font-size:16px;font-weight:700}
+/* room for the thick outlines and shadows on the other screens */
+.screen{gap:14px}
+#pass,#lobby,#join,#create{padding:46px 8px 8px 4px;box-sizing:border-box;overflow:hidden auto}
+#pass>*,#lobby>*,#join>*,#create>*{flex-shrink:0}
+#join>div[style],#pass>div[style],#create>div[style]{flex-shrink:1!important}
+#lobby .mid{flex:1 0 auto!important}
+#game{padding:3px 7px 7px 3px;box-sizing:border-box}
+@media (max-height:760px){ #pass,#lobby,#join,#create{gap:10px} #create .tile{min-height:56px;padding:8px} #create .tiles{gap:10px} #create .stepper{padding:4px 8px} #create .stepper button{height:36px} #create .btn,#lobby .btn,#pass .btn{padding-block:11px} .code{font-size:30px!important} .codebox{padding:10px!important;gap:8px} .rules p{font-size:16px} }
+@media (max-height:640px){ #create{padding-top:8px;gap:8px} #create .tile{min-height:48px} #create .tile span{font-size:14px} #lobby .rules{display:none} }
+/* breathing room between outlined cards in play */
+#game{gap:12px}
+.score,.scores,.boards,.hands,.split,.duo,.multi,.quads,.slots,.stage{gap:12px}
+#home .row,.codebox .row,#shareRow{gap:14px!important}
+html[data-game=price] #game .board{padding:3px 7px 7px 3px;gap:11px;margin:0 -7px 0 -3px}
+.sndfix{transform:translate(-5px,2px)}
+.label{line-height:1.5}
+.hud .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+html[data-game=top100] .hud .r{white-space:normal}
+.pad{gap:9px 8px}.half .pad{gap:7px}
+.kb{gap:8px 5px}
+@media (max-height:680px){ #game{gap:9px} .kb{gap:6px 5px} }
+@media (max-height:900px){ body.desk .stackicon{display:none} body.desk .logo{font-size:34px!important} body.desk #home{gap:12px} body.desk #home .stack{gap:11px} body.desk #home .btn{padding-block:13px} }

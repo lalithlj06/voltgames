@@ -1,6 +1,6 @@
 # VOLT
 
-A six-game arcade built from the supplied HTML games. The entry page is in public/index.html. The game pages share fonts, navigation and styling in public/volt.css. The fonts and their licenses are included.
+A six-game arcade built from the supplied HTML games. The entry page is in public/index.html. The game pages share fonts, navigation and styling in public/shared/theme.css. The fonts and their licenses are included.
 
 | Game | Online players | Route |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ A six-game arcade built from the supplied HTML games. The entry page is in publi
 | Numble | 2 | /numble/ |
 | Survey Says | 2 | /feud/ |
 | Guess the Price | 2–4 | /price/ |
-| Word Build | 2–4 | /words/ |
+| Word Building | 2–4 | /words/ |
 | Hand Cricket | 2 | /cricket/ |
 
 ## Supabase and Vercel

@@ -1,10 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Survey Says</title>
-
-
-
-
-<style>
+<!DOCTYPE html>
+<html lang="en" data-game="feud">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e3">
+<title>Survey Says · VOLT</title>
+<meta name="description" content="Play Survey Says with friends on VOLT.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{margin:0}
 /* Same cartridge look as Top 100 and Numble. One fixed phone screen: HUD, scores, question, answer board, strikes, controls. */
 :root{
   /* SURVEY SAYS palette: studio sky, navy ink, marigold accent (Top 100 grey + red, Numble paper + violet) */
@@ -195,13 +198,18 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
 @media (min-width:700px){ #app{max-width:760px} .sndfix{right:max(20px,calc((100vw - 760px)/2 + 20px))} }
 @media (max-height:600px){ .q{font-size:19px;padding:6px 10px} .sp .st{display:none} .buzz{height:52px} .tile .tx{font-size:16px} .hud{min-height:32px;padding-block:3px} .feed{display:none} }
 @media (prefers-reduced-motion:reduce){.tile.fl,.timer.hot,.bigx i,.cd{animation:none}.btn:active,.buzz:active{transform:none}}
-</style><link rel="stylesheet" href="/volt.css"><script src="/rooms.js"></script><link rel="icon" href="/bolt.svg"></head><body>
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
 
 <div id="app">
   <button class="ico sndfix off" id="sndBtn" aria-label="Sound on or off" data-snd="none"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-4v12l-4-4H1z"/><path id="sndWave" d="M10 5h1v6h-1zM12 3h1v10h-1z"/><path id="sndX" d="M10 5h2v2h-2zM12 7h2v2h-2zM14 5h1v2h-1zM10 9h2v2h-2zM14 9h1v2h-1z"/></svg></button>
 
   <section class="screen" id="home">
+    <a class="ico volt-home" href="../index.html" aria-label="All games"><svg viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-2v6H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg></a>
     <div class="cart box">
+      <div class="stackicon" aria-hidden="true"><i class="l3"></i><i class="l2"></i><i class="l1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="11" fill="#2b2340"/><rect x="2" y="2" width="8" height="2" fill="#ffd23f"/><rect x="11" y="2" width="3" height="2" fill="#fff"/><rect x="2" y="5" width="6" height="2" fill="#ffd23f"/><rect x="11" y="5" width="3" height="2" fill="#fff"/><rect x="2" y="8" width="4" height="2" fill="#ffd23f"/><rect x="11" y="8" width="3" height="2" fill="#fff"/><rect x="3" y="13" width="2" height="2" fill="#ff5e5b"/><rect x="7" y="13" width="2" height="2" fill="#ff5e5b"/><rect x="11" y="13" width="2" height="2" fill="#2b2340" opacity=".35"/></svg></i></div>
       <h1 class="logo">SURVEY<br>SAYS!<small>100 PEOPLE. ONE BOARD.</small></h1>
       <div class="mini"><i>BIRYANI<b>55</b></i><i>4</i><i>HALEEM<b>20</b></i><i>5</i><i>3</i><i>6</i></div>
     </div>
@@ -225,7 +233,7 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
   <section class="screen" id="join" hidden>
     <div style="flex:1"></div>
     <div class="label">Room code</div>
-    <input class="field" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" style="font-size:28px;text-align:center;letter-spacing:.3em">
+    <input class="field" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="MINT" style="font-size:28px;text-align:center;letter-spacing:.3em">
     <div class="err" id="joinErr"></div>
     <button class="btn" id="doJoin">Join</button>
     <button class="btn ghost back" id="joinBack">Back</button>
@@ -306,10 +314,10 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
 <div class="toast" id="toast" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
+<script src="/room-words.js"></script>
+<script src="/rooms.js"></script>
 <script>
 const FO_MS = 15000, ANS_MS = 20000, ST_MS = 20000, CD_MS = 3000, HB_MS = 6000, STALE_MS = 15000;
-const INVITE_URL = location.origin + location.pathname;
-const WORDS = "KODA PLAY NOVA MINT BOLT CUBE DASH ECHO FUZZ GLOW HAZE JADE KITE LYNX MAZE NEON PUMA QUAD RUBY SAGE TACO VIBE WAVE YETI ZEST BYTE CAPE DUKE FERN GUSH HUSK JAZZ KALE LUNA MUSE NAVY PERK RAVE SNAP TUNE VASE WREN ZANY BEAM CRUX DUNE".split(" ");
 
 /* ---------- survey packs: [question, [answer, points, "aliases"]...] ---------- */
 const PACKS = {
@@ -870,7 +878,6 @@ async function leaveRoom(){
 }
 $("#leaveLobby").onclick = leaveRoom;
 $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(S.code); toast("Code copied: " + S.code); } catch(e) { toast("Code: " + S.code); } };
-$("#copyLink").onclick = async () => { const t = `Play SURVEY SAYS with me! Room code: ${S.code}` + (INVITE_URL ? `\nOpen ${INVITE_URL} then tap Join room.` : ""); try { await navigator.clipboard.writeText(t); toast("Invite copied"); } catch(e) { toast("Room code: " + S.code); } };
 
 /* lobby */
 chipGroup($("#lRounds"), v => { const r = R(); if (isHost() && r) { writeRoom({...r, cfg:{...r.cfg, rounds:+v}, updatedAt:Date.now()}); onState(); } });
@@ -951,6 +958,7 @@ function onState(){
 }
 
 /* ---------- boot ---------- */
+VOLT.boot("ss_room");   /* invite links */
 (async () => {
   try { SHARED = roomStore(PID); } catch(e) { SHARED = null; }
   const pre = new URLSearchParams(location.search).get("room") || (location.hash.match(/room=([A-Za-z]{4})/) || [])[1];
@@ -961,6 +969,8 @@ function onState(){
       if (me.exists && !me.data().left && rm.exists && rm.data().phase !== "CLOSED") { enterRoom(back); toast("Reconnected to room " + back); } else ls.del("ss_room"); } catch(e) {}
   }
 })();
-</script>
 
-<a href="/" id="volt-home">◀ VOLT</a></body></html>
+$("#copyLink").onclick = () => VOLT.copyInvite("SURVEY SAYS", S.code, toast);
+
+</script>
+</body></html>

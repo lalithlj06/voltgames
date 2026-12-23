@@ -1,3 +1,4 @@
+const roomWords=new Set(require('../public/room-words.js'))
 const {createHash,randomUUID} = require('node:crypto')
 
 async function rpc(room_id,operation,expected=null,next_state=null){
@@ -43,6 +44,7 @@ module.exports = async function rooms(req,res){
       }
       check(op==='delete'||(data && typeof data==='object' && JSON.stringify(data).length<80000 && !/[<>]/.test(JSON.stringify(data))))
       if(op==='create'){
+        check(roomWords.has(code),'Refresh the game to get a four-letter word.')
         check(!room,'Code taken. Create another room.')
         check(!path && data.code===code && data.host===pid)
         check(data.phase===({numble:'WAITING',top100:'lobby'}[game]||'LOBBY'))

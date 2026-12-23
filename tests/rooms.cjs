@@ -20,9 +20,18 @@ async function run(browser,game){
  await a.waitForSelector('#lCode:visible')
  await a.waitForFunction(()=>/^[A-Z]{4}$/.test(document.querySelector('#lCode').textContent))
  const code=await a.textContent('#lCode')
- await b.click('#goJoin')
+ assert.ok(require('../public/room-words.js').includes(code))
+ if(process.env.TEST_INVITES){
+ await b.goto(base+"/"+game+"/#room="+code)
+ await b.fill("#nick","BOB")
+ await b.waitForFunction(expected=>document.querySelector("#codeIn").value===expected,code)
+ assert.equal(await b.inputValue("#codeIn"),code)
+ await b.click("#goJoin")
+ }else{
+ await b.click("#goJoin")
  await b.fill('#codeIn',code)
  await b.click('#doJoin')
+ }
  await b.waitForSelector('#lCode:visible')
  await a.waitForFunction(()=>document.body.innerText.includes('BOB'))
  await b.reload()
@@ -41,9 +50,16 @@ async function run(browser,game){
  const caller=await active('[data-act=odd]:enabled')
  await caller.click('[data-act=odd]')
  await Promise.all(pages.map((p,i)=>p.click('#ctl [data-n="'+(i+1)+'"]:enabled')))
+ for(const p of pages){
+   await p.waitForSelector('#h1 .num svg')
+   assert.deepEqual(await p.locator('.hands .num b').allTextContents(),['1','2'])
+ }
  const winner=await active('[data-act=bat]:enabled')
  await winner.click('[data-act=bat]')
- for(const p of pages)await p.waitForSelector('#ctl [data-n="1"]:enabled')
+ for(const [left,right] of [[3,4],[5,6]]){
+   await Promise.all(pages.map((p,i)=>p.click('#ctl [data-n="'+(i?right:left)+'"]:enabled')))
+   for(const p of pages)await p.waitForFunction(pair=>Array.from(document.querySelectorAll('.hands .num b'),b=>Number(b.textContent)).join()===pair.join(),[left,right])
+ }
  }
  if(game==='price'){
  for(const p of pages){await p.fill('#gIn',p===a?'100':'250');await p.click('#gGo')}

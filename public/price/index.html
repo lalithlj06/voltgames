@@ -1,10 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Guess the Price</title>
-
-
-
-
-<style>
+<!DOCTYPE html>
+<html lang="en" data-game="price">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e3">
+<title>Guess the Price · VOLT</title>
+<meta name="description" content="Play Guess the Price with friends on VOLT.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{margin:0}
 /* Same cartridge look as Top 100, Numble and Survey Says. One fixed phone screen: HUD, product card, player board, guess pad. */
 :root{
   /* GUESS THE PRICE palette: rupee-note mint, bottle-green ink, raspberry button, marigold price tag
@@ -190,13 +193,18 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
 @media (min-width:700px){ #app{max-width:760px} .sndfix{right:max(22px,calc((100vw - 760px)/2 + 22px))} }
 @media (max-height:640px){ body:not(.desk) .prod{grid-template-columns:96px 1fr;padding:8px} body:not(.desk) .info dl div:nth-child(3){display:none} .pr{padding-block:5px} .hud{min-height:32px;padding-block:3px} .quad{gap:5px;padding:6px} }
 @media (prefers-reduced-motion:reduce){.timer.hot,.ptag.rev,.pr.fl{animation:none}.btn:active{transform:none}}
-</style><link rel="stylesheet" href="/volt.css"><script src="/rooms.js"></script><link rel="icon" href="/bolt.svg"></head><body>
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
 
 <div id="app">
   <button class="ico sndfix off" id="sndBtn" aria-label="Sound on or off" data-snd="none"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-4v12l-4-4H1z"/><path id="sndWave" d="M10 5h1v6h-1zM12 3h1v10h-1z"/><path id="sndX" d="M10 5h2v2h-2zM12 7h2v2h-2zM14 5h1v2h-1zM10 9h2v2h-2zM14 9h1v2h-1z"/></svg></button>
 
   <section class="screen" id="home">
+    <a class="ico volt-home" href="../index.html" aria-label="All games"><svg viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-2v6H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg></a>
     <div class="cart box">
+      <div class="stackicon" aria-hidden="true"><i class="l3"></i><i class="l2"></i><i class="l1"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="1,6 6,1 15,1 15,11 6,15 1,10" fill="#2b2340"/><polygon points="2,6.4 6.4,2 14,2 14,10.4 6.4,14 2,9.6" fill="#fff"/><rect x="3.5" y="7" width="2" height="2" fill="#2b2340"/><text x="10.2" y="10.6" font-size="6" text-anchor="middle" fill="#ff5e5b" font-family="sans-serif" font-weight="900">₹</text></svg></i></div>
       <h1 class="logo">GUESS THE<br>PRICE<small>KIRANA TO GADGETS</small></h1>
       <div class="htag">₹ ???</div>
     </div>
@@ -221,7 +229,7 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
   <section class="screen" id="join" hidden>
     <div style="flex:1"></div>
     <div class="label">Room code</div>
-    <input class="field" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KODA" style="font-size:28px;text-align:center;letter-spacing:.3em">
+    <input class="field" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="MINT" style="font-size:28px;text-align:center;letter-spacing:.3em">
     <div class="err" id="joinErr"></div>
     <button class="btn" id="doJoin">Join</button>
     <button class="btn ghost back" id="joinBack">Back</button>
@@ -249,7 +257,7 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
     <div class="codebox box">
       <div class="label">Room code · share it</div>
       <div class="code" id="lCode">----</div>
-      <button class="btn alt sm" id="copyCode">Copy code</button>
+      <div class="row"><button class="btn alt sm" id="copyCode">Copy code</button><button class="btn alt sm" id="copyLink">Copy invite</button></div>
     </div>
     <div class="slots" id="slots"></div>
     <div class="label">Rounds</div>
@@ -296,9 +304,10 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
 <div class="toast" id="toast" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
+<script src="/room-words.js"></script>
+<script src="/rooms.js"></script>
 <script>
 const GUESS_MS = 25000, PASS_MS = 40000, HB_MS = 6000, STALE_MS = 15000, MAXP = 4, START = 5000;
-const WORDS = "KODA PLAY NOVA MINT BOLT CUBE DASH ECHO FUZZ GLOW HAZE JADE KITE LYNX MAZE NEON PUMA QUAD RUBY SAGE TACO VIBE WAVE YETI ZEST BYTE CAPE DUKE FERN GUSH HUSK JAZZ KALE LUNA MUSE NAVY PERK RAVE SNAP TUNE VASE WREN ZANY BEAM CRUX DUNE".split(" ");
 
 /* ---------- products: [pack, emoji, name, [[label, value] x3], price in rupees] ---------- */
 const ITEMS = [
@@ -756,6 +765,7 @@ function onState(){
 }
 
 /* ---------- boot ---------- */
+VOLT.boot("gp_room");   /* invite links */
 (async () => {
   try { SHARED = roomStore(PID); } catch(e) { SHARED = null; }
   const back = ls.get("gp_room");
@@ -764,6 +774,8 @@ function onState(){
       if (me.exists && !me.data().left && rm.exists && rm.data().phase !== "CLOSED") { enterRoom(back); toast("Reconnected to room " + back); } else ls.del("gp_room"); } catch(e) {}
   }
 })();
-</script>
 
-<a href="/" id="volt-home">◀ VOLT</a></body></html>
+$("#copyLink").onclick = () => VOLT.copyInvite("GUESS THE PRICE", S.code, toast);
+
+</script>
+</body></html>
