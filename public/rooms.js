@@ -107,21 +107,38 @@ const VOLT = {};
     const t = `Play ${title} with me on VOLT! Room code: ${code}\n${VOLT.invite(code)}`;
     try { await navigator.clipboard.writeText(t); toast("Invite copied. Paste it to your friend."); } catch (e) { toast("Room code: " + code); }
   };
-  VOLT.invited = (location.hash.match(/^#room=([A-Za-z]{4})$/) || [])[1];
-  if (VOLT.invited) VOLT.invited = VOLT.invited.toUpperCase();
-  VOLT.boot = roomKey => {         /* called by each game once its buttons are wired up */
-    const code = VOLT.invited; if (!code) return;
-    try { if (localStorage.getItem(roomKey) !== code) localStorage.removeItem(roomKey); } catch (e) {}
-    history.replaceState(null, "", location.pathname + location.search);
-    const $ = s => document.querySelector(s), jb = $("#goJoin"), cb = $("#goCreate");
-    $("#codeIn").value = code; jb.textContent = "Join room " + code; jb.classList.remove("alt"); cb.classList.add("alt");
-    jb.addEventListener("click", () => { if (!$("#join").hidden && $("#codeIn").value === code) $("#doJoin").click(); });
-    const back = () => { jb.textContent = "Join room"; jb.classList.add("alt"); cb.classList.remove("alt"); $("#codeIn").value = ""; };
-    $("#joinBack").addEventListener("click", back, { once: true });
-    new MutationObserver((_, o) => { if (!$("#lobby").hidden || !$("#game").hidden) { back(); o.disconnect(); } }).observe($("#lobby"), { attributes: true, attributeFilter: ["hidden"] });
-  };
-})();
-// A link opened over the same game only changes the fragment.
-window.addEventListener('hashchange', () => {
-  if (/^#room=[a-z]{4}$/i.test(location.hash) && !document.querySelector('#home').hidden) location.reload()
-})
+  VOLT.boot = roomKey => {
+    const el = id => document.getElementById(id)
+    const join = el('goJoin'), create = el('goCreate')
+    let invited
+    function prefill(){
+      const match = location.hash.match(/^#room=([a-z]{4})$/i)
+      if (!match || el('home').hidden) return
+      invited = match[1].toUpperCase()
+      try {
+        if(localStorage.getItem(roomKey)!==invited) localStorage.removeItem(roomKey)
+      } catch {}
+      history.replaceState(null,'',location.pathname+location.search)
+      el('codeIn').value = invited
+      join.textContent = 'Join room '+invited
+      join.classList.remove('alt')
+      create.classList.add('alt')
+    }
+    function reset(){
+      if(!invited)return
+      invited=null
+      join.textContent='Join room'
+      join.classList.add('alt')
+      create.classList.remove('alt')
+      el('codeIn').value=''
+    }
+    join.addEventListener('click',()=>{
+      if(invited && !el('join').hidden && el('codeIn').value===invited) el('doJoin').click()
+    })
+    el('joinBack').addEventListener('click',reset)
+    new MutationObserver(()=>{if(!el('lobby').hidden)reset()})
+      .observe(el('lobby'),{attributeFilter:['hidden']})
+    window.addEventListener('hashchange',prefill)
+    prefill()
+  }
+})()

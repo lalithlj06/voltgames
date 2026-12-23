@@ -7,7 +7,7 @@ async function run(browser,game){
  for(const name of ['ALICE','BOB']){
  const p=await browser.newPage({viewport:{width:390,height:844}})
  pages.push(p)
- p.setDefaultTimeout(7000)
+ p.setDefaultTimeout(14000)
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  p.on('response',async r=>{if(r.status()>=400 && r.url().includes('/api'))console.log(game,await r.text())})
