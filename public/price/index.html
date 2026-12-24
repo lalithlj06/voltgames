@@ -213,6 +213,10 @@ body.desk #prod .art{width:min(100%,42vh)}
 #zoom::backdrop{background:#161226b3}
 #zoom button{display:grid;justify-items:center;padding:12px;gap:10px;color:var(--ink);background:white;font:12px var(--pix);cursor:zoom-out}
 #zoom img{width:min(80vw,68dvh,650px);aspect-ratio:1;object-fit:contain}
+</style><style>
+#listing{font:600 13px system-ui;color:var(--ink);text-underline-offset:3px}
+#pName{overflow-wrap:anywhere}
+@media(max-width:420px){#prod .info{gap:5px}#pName{font-size:10px}#board .dp{font-size:12px}}
 </style></head>
 <body>
 
@@ -227,11 +231,11 @@ body.desk #prod .art{width:min(100%,42vh)}
       <div class="htag">₹ ???</div>
     </div>
     <div class="how box">
-      <p><span>1</span>Guess the price in rupees.</p>
+      <p><span>1</span>Guess in rupees. Exact price earns +1!</p>
       <p><span>2</span>Closest gets one point per player.</p>
       <p><span>3</span>Four players? Earn 4, 3, 2 or 1 point.</p>
       <p><span>4</span>Most points after the last round wins.</p>
-      <p class="fine">Ties share rank. Miss a turn and score 0. Prices are fixed Indian estimates, not live offers.</p>
+      <p class="fine">Ties share rank. Miss a turn and score 0. Prices are fixed ₹ snapshots or estimates.</p>
     </div>
     <div class="stack">
       <div class="stack" style="gap:6px"><label class="label" for="nick">Your name</label>
@@ -294,7 +298,7 @@ body.desk #prod .art{width:min(100%,42vh)}
     </div>
     <div class="prod box" id="prod">
       <div class="art"><span class="cat" id="pCat"></span><img id="photo" alt="" role="button" tabindex="0" aria-label="Enlarge product photo"><span class="ptag" id="pTag">₹ ???</span></div>
-      <div class="info"><h2 id="pName"></h2><dl id="pDet"></dl></div>
+      <div class="info"><h2 id="pName"></h2><dl id="pDet"></dl><a id="listing" target="_blank" rel="noopener noreferrer" hidden>View store listing ↗</a></div>
     </div>
     <div class="bh" id="bh"><span id="bhL">THIS ROUND</span><span>TOTAL</span></div>
     <div class="board" id="board"></div>
@@ -324,7 +328,7 @@ body.desk #prod .art{width:min(100%,42vh)}
 <canvas id="confetti" hidden></canvas>
 
 <script src="/room-words.js"></script>
-<script src="products.js"></script>
+<script src="products.js?v=2"></script>
 <script src="/rooms.js"></script>
 <script>
 const GUESS_MS = 25000, PASS_MS = 40000, HB_MS = 6000, STALE_MS = 15000, MAXP = 4, START = 0;
@@ -406,7 +410,7 @@ function reveal(G){
   G.res.forEach((r,i) => {
     if(r.g === null) return;
     r.rank = i && G.res[i-1].d === r.d ? G.res[i-1].rank : i+1;
-    r.points = G.names.length + 1 - r.rank;
+    r.points = G.names.length + 1 - r.rank + (r.d === 0 ? 1 : 0);
     G.scores[r.p] += r.points;
   });
   G.phase = "REVEAL"; G.ends = 0;
@@ -471,6 +475,10 @@ function renderGame(){
     $("#gIn").value = "";
   }
   const tag = $("#pTag"), rev = G.phase !== "GUESS";
+  const listing = $("#listing");
+  listing.hidden = !rev || !it.source;
+  if (listing.hidden) listing.removeAttribute("href");
+  else listing.href = it.source;
   if (rev) { if (lastRev !== rk) { zoom.close(); lastRev = rk; tag.textContent = inr(it.price); tag.classList.add("rev"); if (fresh()) SFX.reg(); } }
   else { tag.textContent = "₹ ???"; tag.classList.remove("rev"); }
 
@@ -483,7 +491,7 @@ function renderGame(){
     const p = r.p; const you = p === me ? " (YOU)" : "";
     let st = "", cls = "";
     if (rev) {
-      const diff = r.g == null ? "Missed" : !r.d ? "Exact!" : inr(r.d) + (r.g > it.price ? " over" : " under");
+      const diff = r.g == null ? "Missed" : !r.d ? "Exact! +1 included" : inr(r.d) + (r.g > it.price ? " over" : " under");
       st = `<b>${r.g == null ? "—" : inr(r.g)}</b><span class="earned">+${r.points}</span><span class="dp">${diff}</span>`;
     }
     else if (G.done[p]) { st = "LOCKED"; cls = " lock"; }
@@ -505,7 +513,7 @@ function renderGame(){
     const tied = G.res.filter(r => r.d === w.d).length > 1;
     $("#nextK").textContent = G.ri >= G.rounds - 1 ? "LAST ROUND DONE" : "CLOSEST";
     if(!w.rank) $("#nextK").textContent = "TIME UP";
-    $("#nextV").textContent = !w.rank ? "NO GUESSES" : tied ? `TIE · ${G.res.filter(r => r.d === w.d).map(r => N[r.p]).join(" & ")}` : `${N[w.p]} · ${w.d ? "OFF BY "+inr(w.d) : "EXACT!"}`;
+    $("#nextV").textContent = !w.rank ? "NO GUESSES" : tied ? `TIE · ${G.res.filter(r => r.d === w.d).map(r => N[r.p]).join(" & ")}` : `${N[w.p]} · ${w.d ? "OFF BY "+inr(w.d) : "EXACT! +1 BONUS"}`;
     $("#nextV").style.setProperty("--wc", tied ? "var(--ink)" : `var(--p${w.p + 1})`);
     const can = mode === "pass" || isHost();
     $("#nextBtn").hidden = !can; $("#nextBtn").textContent = G.ri >= G.rounds - 1 ? "Results" : "Next";

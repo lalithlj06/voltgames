@@ -1,4 +1,4 @@
-Product images from the DummyJSON product catalogue. Fixed Indian game prices are separate estimates and do not come from DummyJSON.
+Original catalogue photos from DummyJSON. Branded replacements below use the linked store listings and their matching images. Store prices are rounded to the nearest rupee.
 
 016.webp https://cdn.dummyjson.com/product-images/groceries/apple/1.webp
 020.webp https://cdn.dummyjson.com/product-images/groceries/cooking-oil/1.webp
@@ -21,25 +21,7 @@ Product images from the DummyJSON product catalogue. Fixed Indian game prices ar
 041.webp https://cdn.dummyjson.com/product-images/groceries/tissue-paper-box/1.webp
 042.webp https://cdn.dummyjson.com/product-images/groceries/water/1.webp
 088.webp https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp
-089.webp https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/1.webp
 090.webp https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/1.webp
-091.webp https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-&-red/1.webp
-092.webp https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/1.webp
-185.webp https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/1.webp
-186.webp https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/1.webp
-187.webp https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/1.webp
-188.webp https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/1.webp
-189.webp https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/1.webp
-140.webp https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp
-142.webp https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp
-143.webp https://cdn.dummyjson.com/product-images/sports-accessories/cricket-bat/1.webp
-144.webp https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/1.webp
-145.webp https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp
-146.webp https://cdn.dummyjson.com/product-images/sports-accessories/feather-shuttlecock/1.webp
-147.webp https://cdn.dummyjson.com/product-images/sports-accessories/football/1.webp
-151.webp https://cdn.dummyjson.com/product-images/sports-accessories/tennis-ball/1.webp
-152.webp https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/1.webp
-153.webp https://cdn.dummyjson.com/product-images/sports-accessories/volleyball/1.webp
 078.webp https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp
 099.webp https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp
 100.webp https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp
@@ -49,9 +31,31 @@ Product images from the DummyJSON product catalogue. Fixed Indian game prices ar
 105.webp https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/1.webp
 107.webp https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp
 108.webp https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/1.webp
-109.webp https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/1.webp
-110.webp https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-lamp-with-iphone/1.webp
-111.webp https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-stick-monopod/1.webp
 123.webp https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp
 128.webp https://cdn.dummyjson.com/product-images/smartphones/realme-c35/1.webp
 159.webp https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp
+niviasports238.webp https://www.niviasports.com/products/zeal-3-0 https://cdn.shopify.com/s/files/1/0555/8235/9665/files/TN-1211BKZeal3.0Black1_19630a87-6b04-4f8e-87c1-fb1a0ef2852c.jpg?v=1773983648
+campusshoes0.webp https://www.campusshoes.com/products/bentor-cr-blk-grn-sheen-mens-running-shoes https://cdn.shopify.com/s/files/1/0607/6678/1671/files/BENTOR_-CR_22G-13563_BLK-GRN_SHEEN_01.webp?v=1798012725
+neemans2.webp https://www.neemans.com/products/remix-icon-white https://cdn.shopify.com/s/files/1/2428/5565/files/00sRIWhite-Ten15.jpg?v=1779167885
+neemans0.webp https://www.neemans.com/products/cushers-rainscape-clogs-for-men-ecru https://cdn.shopify.com/s/files/1/2428/5565/files/Cushers_Rainscape_Clogs_Ecru_10.jpg?v=1781077789
+niviasports10.webp https://www.niviasports.com/products/engraver-engraver-basketball-footwear https://cdn.shopify.com/s/files/1/0555/8235/9665/files/BS-1173WSEngraver1_e75b4bde-258d-4070-91f3-c1872bf45d37.jpg?v=1751525770
+campusshoes6.webp https://www.campusshoes.com/products/creek-cw-black-tan-mens-walking-shoes https://cdn.shopify.com/s/files/1/0607/6678/1671/files/CREEK_CW_22G-13565_BLACK-TAN_01.webp?v=1798012285
+neemans15.webp https://www.neemans.com/products/begin-walk-soothe-lace-ups-for-women-goat https://cdn.shopify.com/s/files/1/2428/5565/files/BWSLUGoat-Black_15.jpg?v=1782303215
+neemans9.webp https://www.neemans.com/products/remix-vintage-ivory-green https://cdn.shopify.com/s/files/1/2428/5565/files/Remix-VintageIVORYGREEN_15.jpg?v=1779346427
+niviasports23.webp https://www.niviasports.com/products/nivia-starliner-basketball-no-7 https://cdn.shopify.com/s/files/1/0555/8235/9665/files/W1_4079ffe1-3d0a-4084-9e74-1d86141911f3.jpg?v=1793350378
+teamsg145.webp https://shop.teamsg.in/products/sg-everlast-cricket-ball-red-2 https://cdn.shopify.com/s/files/1/0827/6249/8336/files/2_90f9be7f-9433-4b13-a441-e676505d53cf.png?v=1719993493
+teamsg64.webp https://shop.teamsg.in/products/sg-club-lite-kashmir-willow-bat https://cdn.shopify.com/s/files/1/0827/6249/8336/files/05_3e288555-42ad-443d-a313-b4db6ce02d73.jpg?v=1796890852
+teamsg88.webp https://shop.teamsg.in/products/sg-acetech-coloured-cricket-helmet-black https://cdn.shopify.com/s/files/1/0827/6249/8336/files/3_2397b84e-bfbb-4d55-bb4d-8c656841a712.png?v=1719996313
+teamsg71.webp https://shop.teamsg.in/products/cr-stumps-sg-club https://cdn.shopify.com/s/files/1/0827/6249/8336/files/YUV00316_11b7a44a-4aaf-42bb-a072-69213c94b6b9.jpg?v=1785306236
+niviasports1.webp https://www.niviasports.com/products/flynex-barrister-indoor-shuttlecock-pack-of-6 https://cdn.shopify.com/s/files/1/0555/8235/9665/files/1_c2aaa8e5-f5f3-49b9-a4c6-566862ec2cbf.jpg?v=1797575853
+niviasports20.webp https://www.niviasports.com/products/super-nova-football https://cdn.shopify.com/s/files/1/0555/8235/9665/files/IMG_4779.jpg?v=1789125044
+sportsnextdoor161.webp https://www.sportsnextdoor.com/products/dunlop-australian-open-tennis-balls-dozen-4-cans https://cdn.shopify.com/s/files/1/0988/9297/2402/files/Dunlop-AO-Tennis-Ball-Dozen_1785940791.webp?v=1785940959
+sportsbunker21.webp https://www.sportsbunker.in/products/head-dummy https://cdn.shopify.com/s/files/1/0697/2656/8767/files/1_2327e979-b8f1-4af0-a57e-b5849b7fe6d1.jpg?v=1761638125
+niviasports18.webp https://www.niviasports.com/products/nivia-g-2026-volleyball https://cdn.shopify.com/s/files/1/0555/8235/9665/files/IMG_2852.jpg?v=1794480073
+portronics5.webp https://www.portronics.com/products/instapod-pro https://cdn.shopify.com/s/files/1/1603/9553/files/portronics_instapod_pro_professional_tripod_stand.jpg?v=1797515185
+digitek143.webp https://www.digitek.net.in/products/professional-big-led-ring-light-drl-18hc https://cdn.shopify.com/s/files/1/0656/4102/1673/files/18_HC_Ring_Light.png?v=1779109104
+digitek107.webp https://www.digitek.net.in/products/digitek-dtr-535-ms-magnetic-selfie-stick-tripod https://cdn.shopify.com/s/files/1/0656/4102/1673/files/1_c1cebed5-604f-408e-ab45-1f9ce2da9b2e.jpg?v=1791636461
+sportsnextdoor5.webp https://www.sportsnextdoor.com/products/wilson-allure-tennis-racket https://cdn.shopify.com/s/files/1/0988/9297/2402/files/WR187010U_1_Allure_103_V2_TE_WH_v2_whiteNavyPink_01.png?v=1798028926
+sportsnextdoor7.webp https://www.sportsnextdoor.com/products/wilson-federer-25-junior-tennis-racket https://cdn.shopify.com/s/files/1/0988/9297/2402/files/46896de73a0c4f7396a4b48d8ac687d3.jpg?v=1798036385
+sportsbunker233.webp https://www.sportsbunker.in/products/yonex-ezone-98l-2024-unstrung-tennis-racquet-blast-blue https://cdn.shopify.com/s/files/1/0697/2656/8767/files/yntrez98lbtbl_1.jpg?v=1743070601
+digitek134.webp https://www.digitek.net.in/products/lightweight-portable-aluminum-alloy-light-stand-for-ring-light-dls-9ft https://cdn.shopify.com/s/files/1/0656/4102/1673/products/51zhVVMvqsL._SL1265.jpg?v=1664884804
