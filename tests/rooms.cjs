@@ -62,8 +62,14 @@ async function run(browser,game){
  }
  }
  if(game==='price'){
+ for(const p of pages)await p.locator('#photo').evaluate(img=>img.decode())
+ assert.equal(await a.getAttribute('#photo','src'),await b.getAttribute('#photo','src'))
  for(const p of pages){await p.fill('#gIn',p===a?'100':'250');await p.click('#gGo')}
- for(const p of pages)await p.waitForSelector('#nextCard:visible')
+ for(const p of pages){
+   await p.waitForSelector('#nextCard:visible')
+   assert.deepEqual(await p.locator('#board .earned').allTextContents(),['+2','+1'])
+ }
+ assert.equal(await a.innerText('#pTag'),await b.innerText('#pTag'))
  }
  if(game==='top100'){
  for(const p of pages){await p.fill('#guess',p===a?'China':'India');await p.click('#lockBtn')}
