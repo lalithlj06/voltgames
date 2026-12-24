@@ -194,8 +194,6 @@ body.desk .panel{left:50%;right:auto;width:min(600px,92%);transform:translateX(-
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
-#pPack,#lPack{gap:9px}
-#pPack button,#lPack button{font-size:clamp(7px,2vw,10px);padding-inline:2px}
 #prod .art{background:white;align-self:center;width:100%}
 body.desk #prod .art{width:min(100%,42vh)}
 #photo{cursor:zoom-in;position:absolute;inset:10% 3% 15%;width:94%;height:75%;object-fit:contain}
@@ -227,7 +225,7 @@ body.desk #prod .art{width:min(100%,42vh)}
     <a class="ico volt-home" href="../index.html" aria-label="All games"><svg viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v1h1v2h-2v6H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h1V2h1z"/></svg></a>
     <div class="cart box">
       <div class="stackicon" aria-hidden="true"><i class="l3"></i><i class="l2"></i><i class="l1"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="1,6 6,1 15,1 15,11 6,15 1,10" fill="#2b2340"/><polygon points="2,6.4 6.4,2 14,2 14,10.4 6.4,14 2,9.6" fill="#fff"/><rect x="3.5" y="7" width="2" height="2" fill="#2b2340"/><text x="10.2" y="10.6" font-size="6" text-anchor="middle" fill="#ff5e5b" font-family="sans-serif" font-weight="900">₹</text></svg></i></div>
-      <h1 class="logo">GUESS THE<br>PRICE<small>KIRANA TO GADGETS</small></h1>
+      <h1 class="logo">GUESS THE<br>PRICE<small>MIXED PRODUCTS</small></h1>
       <div class="htag">₹ ???</div>
     </div>
     <div class="how box">
@@ -268,8 +266,6 @@ body.desk #prod .art{width:min(100%,42vh)}
     </div>
     <div class="label">Rounds</div>
     <div class="chips" id="pRounds"><button class="chip" data-v="5">5</button><button class="chip on" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
-    <div class="label">Products</div>
-    <div class="chips" id="pPack"><button class="chip" data-v="kirana">Kirana</button><button class="chip" data-v="gadget">Tech</button><button class="chip" data-v="shoe">Shoes</button><button class="chip" data-v="sport">Sport</button><button class="chip on" data-v="mix">Mix</button></div>
     <div class="err" id="passErr"></div>
     <button class="btn" id="doPass">Start game</button>
     <button class="btn ghost back" id="passBack">Back</button>
@@ -284,8 +280,6 @@ body.desk #prod .art{width:min(100%,42vh)}
     <div class="slots" id="slots"></div>
     <div class="label">Rounds</div>
     <div class="chips" id="lRounds"><button class="chip" data-v="5">5</button><button class="chip" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
-    <div class="label">Products</div>
-    <div class="chips" id="lPack"><button class="chip" data-v="kirana">Kirana</button><button class="chip" data-v="gadget">Tech</button><button class="chip" data-v="shoe">Shoes</button><button class="chip" data-v="sport">Sport</button><button class="chip" data-v="mix">Mix</button></div>
     <div id="lobbyAct"></div>
     <button class="btn ghost back" id="leaveLobby">Leave room</button>
   </section>
@@ -328,7 +322,7 @@ body.desk #prod .art{width:min(100%,42vh)}
 <canvas id="confetti" hidden></canvas>
 
 <script src="/room-words.js"></script>
-<script src="products.js?v=2"></script>
+<script src="products.js?v=3"></script>
 <script src="/rooms.js"></script>
 <script>
 const GUESS_MS = 25000, PASS_MS = 40000, HB_MS = 6000, STALE_MS = 15000, MAXP = 4, START = 0;
@@ -380,25 +374,38 @@ function confetti(cols){
 function chipGroup(el, onPick){ el.querySelectorAll(".chip").forEach(b => b.onclick = () => { if (b.disabled) return; el.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); onPick && onPick(b.dataset.v); }); }
 const chipVal = el => (el.querySelector(".chip.on") || {}).dataset?.v;
 function setChip(el, v){ el.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x.dataset.v === String(v))); }
-chipGroup($("#pRounds")); chipGroup($("#pPack"));
+chipGroup($("#pRounds"));
 
 /* =====================================================================
    GAME RULES: one pure state machine for pass & play and online.
    Competition ranks: tied players share the same points and skip the next rank.
    Pass & play: all players type at once in their own zone, on a longer clock.
    ===================================================================== */
-const PACK_LABEL = { kirana:"KIRANA", gadget:"GADGETS", shoe:"SHOES", sport:"SPORT", mix:"MIX" };
-function pickItems(pack, n){
-  let used = []; try { used = JSON.parse(ls.get("gp_photo_used") || "[]"); } catch(e) {}
-  const pool = ITEMS.filter(q => pack === "mix" || q.pack === pack).map(q => q.id).sort(() => Math.random() - .5);
-  return [...pool.filter(i => !used.includes(i)), ...pool.filter(i => used.includes(i))].slice(0, n);
+const PACK_LABEL = { kirana:"KIRANA", gadget:"GADGETS", shoe:"SHOES", sport:"SPORT", phone:"PHONES", watch:"WATCHES", eyewear:"EYEWEAR", plan:"AI PLANS" };
+function pickItems(n){
+  let used = [];
+  try { const saved = JSON.parse(ls.get("gp_photo_used")); if(Array.isArray(saved)) used = saved; } catch {}
+  const pool = ITEMS.slice(), chosen = [], recent = [];
+  while(chosen.length < n && pool.length){
+    // Keep repeated categories at least five rounds apart. Prefer unseen items.
+    const varied = pool.filter(item => !recent.includes(item.pack));
+    const candidates = varied.length ? varied : pool;
+    const fresh = candidates.filter(item => !used.includes(item.id));
+    const options = fresh.length ? fresh : candidates;
+    const item = options[Math.floor(Math.random()*options.length)];
+    chosen.push(item.id);
+    pool.splice(pool.indexOf(item),1);
+    recent.push(item.pack);
+    if(recent.length > 4) recent.shift();
+  }
+  return chosen;
 }
 function markUsed(id){ let u = []; try { u = JSON.parse(ls.get("gp_photo_used") || "[]"); } catch(e) {} if (!u.includes(id)) { u.push(id); ls.set("gp_photo_used", JSON.stringify(u.slice(-20))); } }
 const ITEM = G => ITEMS[G.items[G.ri]];
 function roundInit(G, now){ Object.assign(G, { phase:"GUESS", gs:Array(G.names.length).fill(null), done:Array(G.names.length).fill(false), res:null, ends: now + (G.pass ? PASS_MS : GUESS_MS) }); }
-function newGame(names, rounds, pack, now, pass){
-  const items = pickItems(pack, +rounds);
-  const G = { names, pass:!!pass, rounds:items.length, pack, items, ri:0, scores:Array(names.length).fill(START), seq:1 };
+function newGame(names, rounds, now, pass){
+  const items = pickItems(+rounds);
+  const G = { names, pass:!!pass, rounds:items.length, pack:"mix", items, ri:0, scores:Array(names.length).fill(START), seq:1 };
   roundInit(G, now); return G;
 }
 function reveal(G){
@@ -459,7 +466,7 @@ function renderGame(){
   const G = curG(); if (!G) return;
   const me = myIdx(), it = ITEM(G), N = G.names;
   $("#rLabel").textContent = `ROUND ${G.ri + 1}/${G.rounds}`;
-  $("#rSub").textContent = (mode === "pass" ? "PASS & PLAY" : "ROOM " + S.code) + " · " + PACK_LABEL[G.pack];
+  $("#rSub").textContent = (mode === "pass" ? "PASS & PLAY" : "ROOM " + S.code) + " · MIX";
 
   /* product card */
   const rk = G.ri + "_" + it.id;
@@ -625,10 +632,10 @@ $("#doPass").onclick = () => {
   if (ns.length < 2) { $("#passErr").textContent = "Enter at least two names."; return; }
   if (new Set(ns).size !== ns.length) { $("#passErr").textContent = "Use different names."; return; }
   SFX.start(); mode = "pass"; resetFx(); animFrom = 0;
-  P = newGame(ns, chipVal($("#pRounds")), chipVal($("#pPack")), Date.now(), true);
+  P = newGame(ns, chipVal($("#pRounds")), Date.now(), true);
   $("#overlay").hidden = true; show("game"); renderGame();
 };
-function passAgain(){ resetFx(); P = newGame(P.names, P.rounds, P.pack, Date.now(), true); $("#overlay").hidden = true; renderGame(); }
+function passAgain(){ resetFx(); P = newGame(P.names, P.rounds, Date.now(), true); $("#overlay").hidden = true; renderGame(); }
 function passExit(){ P = null; mode = "home"; $("#overlay").hidden = true; gIn.blur(); show("home"); }
 
 /* =====================================================================
@@ -720,29 +727,28 @@ $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText
 
 /* lobby */
 chipGroup($("#lRounds"), v => { const r = R(); if (isHost() && r) { writeRoom({...r, cfg:{...r.cfg, rounds:+v}, updatedAt:Date.now()}); onState(); } });
-chipGroup($("#lPack"), v => { const r = R(); if (isHost() && r) { writeRoom({...r, cfg:{...r.cfg, pack:v}, updatedAt:Date.now()}); onState(); } });
 function renderLobby(){
   const r = R(); const ids = r.order || [];
   $("#lCode").textContent = S.code;
   $("#slots").innerHTML = [0,1,2,3].map(i => { const p = pl(ids[i]);
     if (!p || p.left) return `<div class="slot empty"><div class="k">PLAYER ${i+1}</div><div class="nm">${i < 2 ? "WAITING..." : "OPTIONAL"}</div></div>`;
     return `<div class="slot box" style="--pc:var(--p${i+1})"><div class="k">PLAYER ${i+1}${p.id===r.host?" · HOST":""}${p.id===PID?" · YOU":""}</div><div class="nm">${esc(p.name)}</div></div>`; }).join("");
-  setChip($("#lRounds"), r.cfg.rounds); setChip($("#lPack"), r.cfg.pack);
-  [$("#lRounds"), $("#lPack")].forEach(el => { el.classList.toggle("ro", !isHost()); el.querySelectorAll(".chip").forEach(c => c.disabled = !isHost()); });
+  setChip($("#lRounds"), r.cfg.rounds);
+  [$("#lRounds")].forEach(el => { el.classList.toggle("ro", !isHost()); el.querySelectorAll(".chip").forEach(c => c.disabled = !isHost()); });
   const ok = ids.length >= 2 && ids.every(id => alive(pl(id)));
   const act = $("#lobbyAct");
   const h = isHost() ? `<button class="btn" id="beginBtn" data-snd="none" ${ok ? "" : "disabled"}>Start with ${ids.length} player${ids.length > 1 ? "s" : ""}</button>${ok ? "" : `<p class="wait" style="margin-top:10px">Share the code. Need at least 2 players.</p>`}`
-                     : `<p class="wait">The host picks rounds and products, then starts</p>`;
+                     : `<p class="wait">The host picks the round count, then starts</p>`;
   if (act.dataset.h !== h) { act.innerHTML = h; act.dataset.h = h; const bb = $("#beginBtn"); if (bb) bb.onclick = startOnline; }
 }
 function startOnline(){
   const r = R(); if (!isHost() || r.order.length < 2) return;
   SFX.start(); doneA.clear();
   const names = r.order.map(id => (pl(id) || {}).name || "PLAYER");
-  writeRoom({...r, phase:"PLAY", g:newGame(names, r.cfg.rounds, r.cfg.pack, Date.now(), false), updatedAt:Date.now()});
+  writeRoom({...r, phase:"PLAY", g:newGame(names, r.cfg.rounds, Date.now(), false), updatedAt:Date.now()});
   onState();
 }
-function hostAgain(){ const r = R(); if (!isHost()) return; resetFx(); writeRoom({...r, g:newGame(r.g.names, r.cfg.rounds, r.cfg.pack, Date.now(), false), updatedAt:Date.now()}); onState(); }
+function hostAgain(){ const r = R(); if (!isHost()) return; resetFx(); writeRoom({...r, g:newGame(r.g.names, r.cfg.rounds, Date.now(), false), updatedAt:Date.now()}); onState(); }
 function hostSync(){
   const r = R(); if (!isHost() || r.phase !== "LOBBY") return;
   const ps = S.players.filter(alive).sort((a,b) => a.joinedAt - b.joinedAt || (a.id < b.id ? -1 : 1)).map(p => p.id);

@@ -59,3 +59,27 @@ sportsnextdoor5.webp https://www.sportsnextdoor.com/products/wilson-allure-tenni
 sportsnextdoor7.webp https://www.sportsnextdoor.com/products/wilson-federer-25-junior-tennis-racket https://cdn.shopify.com/s/files/1/0988/9297/2402/files/46896de73a0c4f7396a4b48d8ac687d3.jpg?v=1798036385
 sportsbunker233.webp https://www.sportsbunker.in/products/yonex-ezone-98l-2024-unstrung-tennis-racquet-blast-blue https://cdn.shopify.com/s/files/1/0697/2656/8767/files/yntrez98lbtbl_1.jpg?v=1743070601
 digitek134.webp https://www.digitek.net.in/products/lightweight-portable-aluminum-alloy-light-stand-for-ring-light-dls-9ft https://cdn.shopify.com/s/files/1/0656/4102/1673/products/51zhVVMvqsL._SL1265.jpg?v=1664884804
+himalayaoptical52.webp https://www.himalayaoptical.com/products/oakley-9440-sunglass https://cdn.shopify.com/s/files/1/0426/8490/7673/files/888392499837_1.jpg?v=1752754959
+sportsnextdoor140.webp https://www.sportsnextdoor.com/products/oakley-corridor-sunglasses-oo9248-0442-prizm-ruby-lenses-matte-celeste-frame https://cdn.shopify.com/s/files/1/0988/9297/2402/files/Oakley-Corridor-OO9248-0442-Celeste-Ruby-1.jpg?v=1784656250
+fireboltt1.webp https://www.fireboltt.com/products/rise-luxe-silver https://cdn.shopify.com/s/files/1/0137/0292/2286/files/rise-steel-silver_1.png?v=1700205444
+fireboltt14.webp https://www.fireboltt.com/products/ninja-call-pro-plus-black-leather https://cdn.shopify.com/s/files/1/0137/0292/2286/files/1_d376e220-7173-44df-9fc4-ad7d586cdbf0.jpg?v=1778587046
+gonoise34.webp https://www.gonoise.com/products/noise-colorfit-icon-rise-max-smartwatch https://cdn.shopify.com/s/files/1/0997/6284/files/Artboard5copy4_result.webp?v=1793699391
+gonoise46.webp https://www.gonoise.com/products/noisefit-crew-smartwatch-blue-tokai https://cdn.shopify.com/s/files/1/0997/6284/products/Crew-carousel-Jet-Black-1.png?v=1681448369
+farmley3.webp https://www.farmley.com/products/watermelon-seeds-100g https://cdn.shopify.com/s/files/1/0597/7754/8453/files/Seeds_cataloging_revised-22_1.jpg?v=1795431131
+farmley22.webp https://www.farmley.com/products/premium-flax-seeds https://cdn.shopify.com/s/files/1/0597/7754/8453/files/image_5_3.jpg?v=1794900371
+farmley23.webp https://www.farmley.com/products/chia-seeds https://cdn.shopify.com/s/files/1/0597/7754/8453/files/image_5_1.jpg?v=1794893123
+farmley28.webp https://www.farmley.com/products/turkish-apricots-dried https://cdn.shopify.com/s/files/1/0597/7754/8453/files/01_4_3fae11b1-b574-460a-ac42-ed49453e0192.png?v=1765440603
+farmley40.webp https://www.farmley.com/products/whole-cranberry-dried https://cdn.shopify.com/s/files/1/0597/7754/8453/files/01Medium.png?v=1761730185
+farmley31.webp https://www.farmley.com/products/cheesy-cheddar-pack-of-4-77g https://cdn.shopify.com/s/files/1/0597/7754/8453/files/FEB26makhanathumbnail-12.png?v=1771403003
+slurrpfarm2.webp https://www.slurrpfarm.com/products/choco-mug-cake-mix-1 https://cdn.shopify.com/s/files/1/0178/3798/1796/files/1_d2bc7f1c-e041-43d7-93a6-248d17615db1.jpg?v=1740465683
+slurrpfarm41.webp https://www.slurrpfarm.com/products/noodle-party-pack-2 https://cdn.shopify.com/s/files/1/0178/3798/1796/files/10_26f1faa4-1c43-4a74-a52c-94ea286d5810.png?v=1793692250
+slurrpfarm53.webp https://www.slurrpfarm.com/products/no-maida-no-refined-sugar-choco-ragi-cookie https://cdn.shopify.com/s/files/1/0178/3798/1796/files/Untitleddesign-2026-06-12T133717.091.png?v=1781258124
+slurrpfarm66.webp https://www.slurrpfarm.com/products/millet-noodles-classic-masala-family-pack-serves-8 https://cdn.shopify.com/s/files/1/0178/3798/1796/files/1A_Noodle_Classic-Masala_384g_D2C_1500x1500_364eaec5-fc9c-43cb-a7c7-600dca47ccb0.jpg?v=1781596745
+122.webp https://cdn.dummyjson.com/product-images/smartphones/iphone-6/1.webp
+124.webp https://cdn.dummyjson.com/product-images/smartphones/iphone-x/1.webp
+126.webp https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/1.webp
+132.webp https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/1.webp
+133.webp https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/1.webp
+135.webp https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/1.webp
+chatgpt.webp https://apps.apple.com/in/app/chatgpt/id6448311069 (India in-app purchases and app icon)
+claude-by-anthropic.webp https://apps.apple.com/in/app/claude-by-anthropic/id6473753684 (India in-app purchases and app icon)
